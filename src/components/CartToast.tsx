@@ -9,7 +9,7 @@ import {
   ArrowRight,
 } from "@phosphor-icons/react/dist/ssr";
 import { useCartStore } from "@/store/useCartStore";
-import { formatVND } from "@/lib/utils";
+import { formatVND, getOptimizedImageSrc } from "@/lib/utils";
 import TramRibbon from "./TramRibbon";
 
 export default function CartToast() {
@@ -39,8 +39,11 @@ export default function CartToast() {
             <div className="flex items-start gap-3">
               <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-ink/25 bg-paper shrink-0">
                 <img
-                  src={toast.image}
+                  src={getOptimizedImageSrc(toast.image)}
                   alt={toast.name}
+                  width={48}
+                  height={48}
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <span className="absolute -bottom-1 -right-1 bg-[#A1373B] text-white text-[10px] font-bold rounded-full px-1 border border-white">

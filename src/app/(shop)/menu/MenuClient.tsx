@@ -149,7 +149,7 @@ export default function MenuClient({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm kiếm món (ví dụ: trà chanh, bơ coco, bánh lăn...)"
               aria-label="Tìm kiếm món ăn hoặc thức uống"
-              className="w-full pl-11 pr-10 py-3 rounded-xl bg-paper-card border-2 border-ink text-sm font-semibold text-ink placeholder:text-muted/70 shadow-[0_3px_0_#181C1F] focus:outline-none focus:border-[#A1373B] transition-all"
+              className="w-full pl-11 pr-10 py-3 rounded-xl bg-paper-card border-2 border-ink text-sm font-semibold text-ink placeholder:text-muted/70 shadow-[0_3px_0_#181C1F] focus:outline-none focus:border-[#A1373B] transition-colors"
             />
             <MagnifyingGlass
               weight="bold"
@@ -253,7 +253,7 @@ export default function MenuClient({
             <button
               type="button"
               onClick={() => setActiveSubCategory("all")}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all border ${
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors border ${
                 activeSubCategory === "all"
                   ? "bg-[#2C6779] text-white border-[#2C6779]"
                   : "bg-paper-card text-ink border-ink/20 hover:border-ink"
@@ -266,7 +266,7 @@ export default function MenuClient({
                 key={sub}
                 type="button"
                 onClick={() => setActiveSubCategory(sub)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all border ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors border ${
                   activeSubCategory === sub
                     ? "bg-[#2C6779] text-white border-[#2C6779]"
                     : "bg-paper-card text-ink border-ink/20 hover:border-ink"

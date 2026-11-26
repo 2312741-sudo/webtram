@@ -41,7 +41,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40">
+    <header className="sticky top-0 z-40 gpu-layer">
       {/* Top Utility Announcement Bar */}
       <div className="bg-ink text-paper px-4 py-1.5 border-b border-white/10 text-xs font-medium">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-4">
@@ -77,8 +77,11 @@ export default function Navbar() {
             {/* Brand Logo & Wordmark */}
             <Link href="/" className="flex items-center gap-3 group">
               <img
-                src="/logo.jpg"
+                src="/logo-sm.webp"
                 alt="Logo Trạm"
+                width={44}
+                height={44}
+                decoding="async"
                 className="w-11 h-11 rounded-xl border-2 border-ink object-cover shadow-xs transition-transform duration-200 group-hover:scale-[1.04]"
               />
               <div className="flex flex-col">

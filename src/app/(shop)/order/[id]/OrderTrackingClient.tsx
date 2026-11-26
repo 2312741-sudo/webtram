@@ -122,7 +122,7 @@ export default function OrderTrackingClient({
               return (
                 <div
                   key={step.key}
-                  className={`p-3 rounded-xl border transition-all ${
+                  className={`p-3 rounded-xl border transition-colors ${
                     isCurrent
                       ? "bg-[#A1373B] text-white border-ink shadow-xs font-bold"
                       : isPastOrCurrent

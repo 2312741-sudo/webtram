@@ -1,7 +1,6 @@
 "use client";
 
-import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
 
 interface ScrollRevealProps {
   children: React.ReactNode;
@@ -13,58 +12,94 @@ interface ScrollRevealProps {
   scale?: boolean;
 }
 
+function getInitialTransform(
+  direction: NonNullable<ScrollRevealProps["direction"]>,
+  distance: number,
+  scale: boolean
+): string {
+  const s = scale ? " scale(0.98)" : "";
+  switch (direction) {
+    case "up":
+      return `translate3d(0, ${distance}px, 0)${s}`;
+    case "down":
+      return `translate3d(0, -${distance}px, 0)${s}`;
+    case "left":
+      return `translate3d(${distance}px, 0, 0)${s}`;
+    case "right":
+      return `translate3d(-${distance}px, 0, 0)${s}`;
+    default:
+      return `translate3d(0, 0, 0)${s}`;
+  }
+}
+
 export default function ScrollReveal({
   children,
   delay = 0,
-  duration = 0.5,
+  duration = 0.42,
   direction = "up",
-  distance = 24,
+  distance = 18,
   className = "",
   scale = false,
 }: ScrollRevealProps) {
-  const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [settled, setSettled] = useState(false);
 
-  if (prefersReduced) {
-    return <div className={className}>{children}</div>;
-  }
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
 
-  const getInitialPosition = () => {
-    switch (direction) {
-      case "up":
-        return { y: distance, x: 0 };
-      case "down":
-        return { y: -distance, x: 0 };
-      case "left":
-        return { x: distance, y: 0 };
-      case "right":
-        return { x: -distance, y: 0 };
-      default:
-        return { x: 0, y: 0 };
+    if (
+      typeof window !== "undefined" &&
+      (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        !("IntersectionObserver" in window))
+    ) {
+      setVisible(true);
+      setSettled(true);
+      return;
     }
-  };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "0px 0px -28px 0px", threshold: 0.05 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible || settled) return;
+    const ms = Math.round((duration + delay) * 1000) + 60;
+    const t = setTimeout(() => setSettled(true), ms);
+    return () => clearTimeout(t);
+  }, [visible, settled, duration, delay]);
+
+  const style: React.CSSProperties | undefined = settled
+    ? undefined
+    : ({
+        "--sr-dur": `${Math.round(duration * 1000)}ms`,
+        "--sr-delay": `${Math.round(delay * 1000)}ms`,
+        transform: visible
+          ? "translate3d(0, 0, 0) scale(1)"
+          : getInitialTransform(direction, distance, scale),
+      } as React.CSSProperties);
 
   return (
-    <motion.div
-      initial={{
-        opacity: 0,
-        ...getInitialPosition(),
-        scale: scale ? 0.98 : 1,
-      }}
-      whileInView={{
-        opacity: 1,
-        x: 0,
-        y: 0,
-        scale: 1,
-      }}
-      viewport={{ once: true, amount: 0.12, margin: "0px 0px -40px 0px" }}
-      transition={{
-        duration,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className={className}
+    <div
+      ref={ref}
+      style={style}
+      className={`${settled ? "" : visible ? "sr-visible" : "sr-hidden"} ${className}`.trim()}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

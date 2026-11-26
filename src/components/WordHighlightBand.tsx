@@ -11,6 +11,8 @@ import {
 } from "framer-motion";
 import { ArrowRight, MapPin } from "@phosphor-icons/react/dist/ssr";
 import TramRibbon from "./TramRibbon";
+import ScrollReveal from "./ScrollReveal";
+import { useIsDesktop } from "@/lib/useIsDesktop";
 
 interface HighlightWordProps {
   word: string;
@@ -81,19 +83,44 @@ const STATEMENT_WORDS = [
 
 const ACCENT_INDEXES = new Set([12, 13, 14, 15, 17, 18, 19, 20, 24, 25, 26, 35, 36]);
 
-/** Dealt Moment #2 (word-highlight): Full-width Petrol-Charcoal band whose statement illuminates word-by-word on scroll. */
-export default function WordHighlightBand() {
+function DesktopWordScrub() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
-
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start 0.85", "end 0.48"],
   });
 
   return (
+    <div ref={containerRef}>
+      <h2
+        id="philosophy-heading"
+        className="font-serif text-2xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.24] tracking-[-0.025em] max-w-4xl"
+      >
+        {STATEMENT_WORDS.map((word, idx) => {
+          const start = (idx / STATEMENT_WORDS.length) * 0.85;
+          const end = Math.min(1, start + 0.14);
+          return (
+            <HighlightWord
+              key={idx}
+              word={word}
+              progress={scrollYProgress}
+              range={[start, end]}
+              isAccent={ACCENT_INDEXES.has(idx)}
+            />
+          );
+        })}
+      </h2>
+    </div>
+  );
+}
+
+/** Dealt Moment #2 (word-highlight): Desktop scrubs per-word opacity on scroll; mobile renders crisp static statement via ScrollReveal (zero scroll hooks). */
+export default function WordHighlightBand() {
+  const isDesktop = useIsDesktop();
+  const prefersReduced = useReducedMotion();
+
+  return (
     <section
-      ref={containerRef}
       data-moment="word-highlight"
       className="max-w-[1200px] mx-auto px-5 sm:px-8"
       aria-labelledby="philosophy-heading"
@@ -112,35 +139,25 @@ export default function WordHighlightBand() {
             </span>
           </div>
 
-          <h2
-            id="philosophy-heading"
-            className="font-serif text-2xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.24] tracking-[-0.025em] max-w-4xl"
-          >
-            {prefersReduced ? (
-              STATEMENT_WORDS.map((word, idx) => (
-                <span
-                  key={idx}
-                  className={ACCENT_INDEXES.has(idx) ? "text-[#EC9D38]" : "text-[#F6F0E4]"}
-                >
-                  {word}{" "}
-                </span>
-              ))
-            ) : (
-              STATEMENT_WORDS.map((word, idx) => {
-                const start = (idx / STATEMENT_WORDS.length) * 0.85;
-                const end = Math.min(1, start + 0.14);
-                return (
-                  <HighlightWord
+          {isDesktop && !prefersReduced ? (
+            <DesktopWordScrub />
+          ) : (
+            <ScrollReveal direction="up" distance={14} duration={0.45}>
+              <h2
+                id="philosophy-heading"
+                className="font-serif text-2xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.24] tracking-[-0.025em] max-w-4xl"
+              >
+                {STATEMENT_WORDS.map((word, idx) => (
+                  <span
                     key={idx}
-                    word={word}
-                    progress={scrollYProgress}
-                    range={[start, end]}
-                    isAccent={ACCENT_INDEXES.has(idx)}
-                  />
-                );
-              })
-            )}
-          </h2>
+                    className={ACCENT_INDEXES.has(idx) ? "text-[#EC9D38]" : "text-[#F6F0E4]"}
+                  >
+                    {word}{" "}
+                  </span>
+                ))}
+              </h2>
+            </ScrollReveal>
+          )}
 
           <div className="pt-2 flex flex-wrap items-center gap-3.5">
             <Link

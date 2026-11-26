@@ -17,7 +17,7 @@ export default function FloatingSpeedDial() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-6 left-4 sm:left-6 z-40">
+    <div className="fixed bottom-6 left-4 sm:left-6 z-40 gpu-layer">
       <AnimatePresence>
         {isOpen && (
           <>

@@ -5,6 +5,15 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Rewrite static product PNG/JPG paths to pre-built compact WebP while preserving /uploads and external URLs. */
+export function getOptimizedImageSrc(src: string): string {
+  if (!src) return src;
+  if (src.startsWith("/images/products/") && /\.(png|jpe?g)$/i.test(src)) {
+    return src.replace(/\.(png|jpe?g)$/i, ".webp");
+  }
+  return src;
+}
+
 export function formatVND(amount: number): string {
   return new Intl.NumberFormat("vi-VN", {
     style: "currency",

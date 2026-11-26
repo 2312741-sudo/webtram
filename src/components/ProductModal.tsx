@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Minus, ShoppingBagOpen } from "@phosphor-icons/react/dist/ssr";
 import { ProductData } from "./ProductCard";
 import { useCartStore } from "@/store/useCartStore";
-import { formatVND } from "@/lib/utils";
+import { formatVND, getOptimizedImageSrc } from "@/lib/utils";
 import TramRibbon from "./TramRibbon";
 
 interface ProductModalProps {
@@ -72,8 +72,11 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
 
             <div className="relative aspect-video w-full bg-paper overflow-hidden">
               <img
-                src={product.image}
+                src={getOptimizedImageSrc(product.image)}
                 alt={product.name}
+                width={500}
+                height={500}
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               {product.categoryName && (

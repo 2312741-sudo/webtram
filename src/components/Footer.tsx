@@ -23,8 +23,12 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-3 mb-4">
               <img
-                src="/logo.jpg"
+                src="/logo-sm.webp"
                 alt="Trạm"
+                width={44}
+                height={44}
+                loading="lazy"
+                decoding="async"
                 className="w-11 h-11 rounded-xl border border-white/25 object-cover"
               />
               <div>

@@ -14,7 +14,7 @@ import {
   LinkSimple,
   WarningCircle,
 } from "@phosphor-icons/react/dist/ssr";
-import { formatVND } from "@/lib/utils";
+import { formatVND, getOptimizedImageSrc } from "@/lib/utils";
 import TramRibbon from "@/components/TramRibbon";
 
 interface ProductItem {
@@ -307,8 +307,12 @@ export default function AdminProductsClient({
                 <tr key={product.id} className="hover:bg-paper/60 transition-colors">
                   <td className="py-3 px-4">
                     <img
-                      src={product.image}
+                      src={getOptimizedImageSrc(product.image)}
                       alt={product.name}
+                      width={48}
+                      height={48}
+                      loading="lazy"
+                      decoding="async"
                       className="w-12 h-12 rounded-xl object-cover border border-ink/20 bg-paper"
                     />
                   </td>

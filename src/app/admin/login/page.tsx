@@ -71,8 +71,11 @@ function LoginForm() {
         <div className="text-center space-y-2">
           <div className="relative inline-block">
             <img
-              src="/logo.jpg"
+              src="/logo-sm.webp"
               alt="Logo Trạm"
+              width={64}
+              height={64}
+              decoding="async"
               className="w-16 h-16 rounded-2xl border-2 border-ink mx-auto object-cover shadow-xs"
             />
             <span className="absolute -bottom-1 -right-1 bg-[#EC9D38] p-1 rounded-full border border-ink">

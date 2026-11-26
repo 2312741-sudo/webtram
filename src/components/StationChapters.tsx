@@ -17,6 +17,8 @@ import {
   MapPin,
 } from "@phosphor-icons/react/dist/ssr";
 import TramRibbon from "./TramRibbon";
+import { useIsDesktop } from "@/lib/useIsDesktop";
+import { getOptimizedImageSrc } from "@/lib/utils";
 
 interface ChapterData {
   num: string;
@@ -96,8 +98,8 @@ function ChapterIcon({ id, className }: { id: string; className?: string }) {
   return <Cookie weight="duotone" className={className} />;
 }
 
-/** Dealt Moment #1 (photo-chapters): Sticky scroll-scrubbed 3-station story on desktop, crisp stacked cards on tablet/mobile. */
-export default function StationChapters() {
+/** Mounted strictly on desktop (>= 1024px) so mobile incurs zero useScroll listener overhead. */
+function DesktopStationChapters() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const prefersReduced = useReducedMotion();
@@ -109,27 +111,19 @@ export default function StationChapters() {
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     if (prefersReduced) return;
-    if (latest < 0.34) setActiveIndex(0);
-    else if (latest < 0.67) setActiveIndex(1);
-    else setActiveIndex(2);
+    const nextIdx = latest < 0.34 ? 0 : latest < 0.67 ? 1 : 2;
+    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
   });
 
   const active = CHAPTERS[activeIndex];
 
   return (
-    <section
-      ref={containerRef}
-      data-moment="photo-chapters"
-      className="relative max-w-[1200px] mx-auto px-5 sm:px-8 lg:min-h-[210vh]"
-      aria-labelledby="stations-heading"
-    >
-      {/* Desktop Sticky Interactive Chapter Stage */}
-      <div className="hidden lg:block sticky top-24 py-4">
+    <div ref={containerRef} className="lg:min-h-[210vh]">
+      <div className="sticky top-24 py-4">
         <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
           <TramRibbon height="h-1.5" />
 
           <div className="p-8 xl:p-10 grid grid-cols-12 gap-8 items-center min-h-[540px]">
-            {/* Left 6 cols: Interactive Chapters & Copy */}
             <div className="col-span-6 space-y-6">
               <div className="space-y-2">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#2C6779] block">
@@ -143,7 +137,6 @@ export default function StationChapters() {
                 </h2>
               </div>
 
-              {/* Selectable Chapter List */}
               <div className="space-y-2.5">
                 {CHAPTERS.map((chap, idx) => {
                   const isSelected = idx === activeIndex;
@@ -152,7 +145,7 @@ export default function StationChapters() {
                       key={chap.id}
                       type="button"
                       onClick={() => setActiveIndex(idx)}
-                      className={`w-full text-left p-4 rounded-2xl border transition-all duration-200 flex items-start gap-3.5 ${
+                      className={`w-full text-left p-4 rounded-2xl border transition-colors duration-200 flex items-start gap-3.5 ${
                         isSelected
                           ? "bg-paper border-ink shadow-xs"
                           : "bg-transparent border-ink/10 hover:border-ink/30 hover:bg-paper/40"
@@ -184,20 +177,19 @@ export default function StationChapters() {
                           </span>
                         </div>
                         {isSelected && (
-                          <motion.div
-                            initial={prefersReduced ? false : { opacity: 0, y: 4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="mt-1.5 space-y-2"
-                          >
+                          <div className="mt-1.5 space-y-2">
                             <p className="text-xs text-ink/80 leading-relaxed">
                               {chap.desc}
                             </p>
                             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
-                              <MapPin weight="duotone" className="w-3.5 h-3.5" style={{ color: chap.colorDark }} />
+                              <MapPin
+                                weight="duotone"
+                                className="w-3.5 h-3.5"
+                                style={{ color: chap.colorDark }}
+                              />
                               <span>{chap.address}</span>
                             </div>
-                          </motion.div>
+                          </div>
                         )}
                       </div>
                     </button>
@@ -218,12 +210,11 @@ export default function StationChapters() {
                   <ArrowRight weight="bold" className="w-4 h-4" />
                 </Link>
 
-                {/* Scroll Chapter Indicator */}
                 <div className="flex items-center gap-1.5 ml-auto" aria-hidden="true">
                   {CHAPTERS.map((c, idx) => (
                     <span
                       key={c.id}
-                      className="h-1.5 rounded-full transition-all duration-300"
+                      className="h-1.5 rounded-full transition-[width,background-color] duration-300"
                       style={{
                         width: idx === activeIndex ? "28px" : "8px",
                         backgroundColor: idx === activeIndex ? c.color : "#D6CEC0",
@@ -234,7 +225,6 @@ export default function StationChapters() {
               </div>
             </div>
 
-            {/* Right 6 cols: Real Product Photography Frame (zero caption underneath) */}
             <div className="col-span-6">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -242,22 +232,30 @@ export default function StationChapters() {
                   initial={prefersReduced ? false : { opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={prefersReduced ? undefined : { opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                   className="grid grid-cols-12 gap-3.5 items-stretch"
                 >
                   <div className="col-span-8 aspect-[4/5] rounded-2xl overflow-hidden border-2 border-ink bg-paper">
                     <img
-                      src={active.mainImage}
+                      src={getOptimizedImageSrc(active.mainImage)}
                       alt={active.station}
-                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                      width={500}
+                      height={500}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
                   <div className="col-span-4 flex flex-col gap-3.5">
                     <div className="flex-1 rounded-2xl overflow-hidden border-2 border-ink bg-paper">
                       <img
-                        src={active.detailImage}
+                        src={getOptimizedImageSrc(active.detailImage)}
                         alt={active.signHeadline}
-                        className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                        width={500}
+                        height={500}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
                       />
                     </div>
                     <div
@@ -285,9 +283,56 @@ export default function StationChapters() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Tablet / Mobile Clean Stacked Layout */}
-      <div className="lg:hidden space-y-8">
+/** Dealt Moment #1 (photo-chapters): Desktop mounts sticky scroll chapters; mobile renders clean zero-scroll-listener cards. */
+export default function StationChapters() {
+  const isDesktop = useIsDesktop();
+  const fallback = CHAPTERS[0];
+
+  return (
+    <section
+      data-moment="photo-chapters"
+      className="relative max-w-[1200px] mx-auto px-5 sm:px-8"
+      aria-labelledby="stations-heading"
+    >
+      {/* Desktop Sticky Interactive Chapter Stage */}
+      <div className="hidden lg:block">
+        {isDesktop ? (
+          <DesktopStationChapters />
+        ) : (
+          <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
+            <TramRibbon height="h-1.5" />
+            <div className="p-8 xl:p-10 grid grid-cols-12 gap-8 items-center min-h-[540px]">
+              <div className="col-span-6 space-y-5">
+                <span className="text-xs font-bold uppercase tracking-widest text-[#2C6779] block">
+                  Hệ sinh thái 3 Trạm hương vị
+                </span>
+                <h2 className="font-serif text-3xl xl:text-4xl font-semibold text-ink leading-tight">
+                  Ba Trạm Dừng Chân Đặc Trưng
+                </h2>
+                <p className="text-sm text-ink/80 leading-relaxed">{fallback.desc}</p>
+              </div>
+              <div className="col-span-6 aspect-[4/3] rounded-2xl overflow-hidden border-2 border-ink bg-paper">
+                <img
+                  src={getOptimizedImageSrc(fallback.mainImage)}
+                  alt={fallback.station}
+                  width={500}
+                  height={500}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Tablet / Mobile Clean Stacked Layout (zero scroll listeners) */}
+      <div className="lg:hidden space-y-6">
         <div className="max-w-xl space-y-2">
           <span className="text-xs font-bold uppercase tracking-widest text-[#2C6779] block">
             Hệ sinh thái 3 Trạm hương vị
@@ -324,8 +369,12 @@ export default function StationChapters() {
 
                   <div className="aspect-[4/3] rounded-xl overflow-hidden border border-ink/15 bg-paper">
                     <img
-                      src={chap.mainImage}
+                      src={getOptimizedImageSrc(chap.mainImage)}
                       alt={chap.station}
+                      width={500}
+                      height={500}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>

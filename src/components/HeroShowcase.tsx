@@ -13,7 +13,7 @@ import {
   Flame,
 } from "@phosphor-icons/react/dist/ssr";
 import { useCartStore } from "@/store/useCartStore";
-import { formatVND } from "@/lib/utils";
+import { formatVND, getOptimizedImageSrc } from "@/lib/utils";
 import TramRibbon from "./TramRibbon";
 
 interface StationHeroItem {
@@ -184,12 +184,17 @@ export default function HeroShowcase() {
           <div className="overflow-hidden rounded-xl border border-ink/20 bg-paper aspect-[4/3] relative group">
             <motion.img
               key={current.image}
-              initial={prefersReduced ? false : { scale: 1.05 }}
+              initial={prefersReduced ? false : { scale: 1.04 }}
               animate={{ scale: 1 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              src={current.image}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              src={getOptimizedImageSrc(current.image)}
               alt={current.productName}
-              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              width={500}
+              height={500}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="w-full h-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-[1.03]"
             />
 
             <div className="absolute top-3 left-3">

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { MapPin, Clock, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import BrandIcon from "./BrandIcon";
+import { getOptimizedImageSrc } from "@/lib/utils";
 
 interface BranchItem {
   id: string;
@@ -92,7 +93,7 @@ export default function BranchShowcase() {
                 key={branch.id}
                 type="button"
                 onClick={() => setSelectedIdx(idx)}
-                className={`relative text-left p-5 rounded-2xl border transition-all duration-150 overflow-hidden ${
+                className={`relative text-left p-5 rounded-2xl border transition-colors duration-150 overflow-hidden ${
                   isSelected
                     ? "bg-paper-card border-ink shadow-tram-card"
                     : "bg-paper-card/65 border-ink/15 hover:border-ink/40 hover:bg-paper-card"
@@ -144,8 +145,12 @@ export default function BranchShowcase() {
             >
               <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto bg-paper overflow-hidden border-b-2 sm:border-b-0 sm:border-r-2 border-ink">
                 <img
-                  src={active.image}
+                  src={getOptimizedImageSrc(active.image)}
                   alt={active.name}
+                  width={500}
+                  height={500}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

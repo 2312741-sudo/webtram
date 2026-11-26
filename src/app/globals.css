@@ -23,7 +23,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -32,6 +32,11 @@ body {
   min-height: 100vh;
   font-family: var(--font-sans);
   overflow-x: clip;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 h1, h2, h3, h4, .font-serif {
@@ -43,6 +48,48 @@ h1, h2, h3, h4, .font-serif {
 :focus-visible {
   outline: 2px solid var(--crimson);
   outline-offset: 2px;
+}
+
+/* Promote sticky/fixed chrome onto its own compositor layer */
+.gpu-layer {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Hover lift strictly scoped to fine-pointer devices so touch scroll stays jitter-free */
+.card-hover-lift {
+  transition:
+    border-color 180ms var(--ease-ui),
+    box-shadow 180ms var(--ease-ui),
+    transform 180ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(24, 28, 31, 0.10), 0 2px 8px rgba(24, 28, 31, 0.06);
+  }
+}
+
+/* Skip off-screen layout/paint cost for long product grids on mobile */
+.product-card-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+  contain: layout style;
+}
+
+/* Lightweight GPU-only scroll reveal */
+.sr-hidden {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.sr-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  transition:
+    opacity var(--sr-dur, 420ms) var(--ease-enter) var(--sr-delay, 0ms),
+    transform var(--sr-dur, 420ms) var(--ease-enter) var(--sr-delay, 0ms);
 }
 
 /* Tactile button step on hover, press on click */
@@ -100,15 +147,21 @@ h1, h2, h3, h4, .font-serif {
   background: #A1373B;
 }
 
-/* Marquee animation */
+/* GPU-isolated marquee animation */
+.marquee-wrap {
+  contain: layout paint style;
+}
+
 @keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
+  backface-visibility: hidden;
   animation: marquee 34s linear infinite;
 }
 
@@ -117,14 +170,17 @@ h1, h2, h3, h4, .font-serif {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .animate-marquee {
     animation: none;
   }
   .btn-tactile,
-  .nav-link-line::after {
+  .card-hover-lift,
+  .nav-link-line::after,
+  .sr-visible {
     transition: none;
+  }
+  .sr-hidden {
+    opacity: 1;
+    transform: none !important;
   }
 }

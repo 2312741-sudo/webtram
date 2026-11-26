@@ -12,7 +12,7 @@ import {
   ShoppingBagOpen,
 } from "@phosphor-icons/react/dist/ssr";
 import { useCartStore } from "@/store/useCartStore";
-import { formatVND } from "@/lib/utils";
+import { formatVND, getOptimizedImageSrc } from "@/lib/utils";
 import TramRibbon from "./TramRibbon";
 
 export default function CartDrawer() {
@@ -118,8 +118,11 @@ export default function CartDrawer() {
                     className="flex items-center gap-3.5 p-3 bg-paper-card rounded-2xl border border-ink/20 shadow-xs"
                   >
                     <img
-                      src={item.image}
+                      src={getOptimizedImageSrc(item.image)}
                       alt={item.name}
+                      width={64}
+                      height={64}
+                      decoding="async"
                       className="w-16 h-16 rounded-xl object-cover border border-ink/15 bg-paper shrink-0"
                     />
                     <div className="flex-1 min-w-0">

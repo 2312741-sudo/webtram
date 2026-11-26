@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import ProductCard, { ProductData } from "./ProductCard";
 import ProductModal from "./ProductModal";
@@ -29,21 +28,16 @@ export default function ProductGrid({ products }: ProductGridProps) {
 
   return (
     <>
-      <motion.div
-        layout
-        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"
-      >
-        <AnimatePresence mode="popLayout">
-          {products.map((product, idx) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              index={idx}
-              onSelect={(p) => setSelectedProduct(p)}
-            />
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        {products.map((product, idx) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            index={idx}
+            onSelect={setSelectedProduct}
+          />
+        ))}
+      </div>
 
       <ProductModal
         product={selectedProduct}

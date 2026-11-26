@@ -53,7 +53,7 @@ export default function AdminLayout({
       {/* Mobile Topbar */}
       <div className="md:hidden bg-ink text-white px-4 py-3 flex items-center justify-between border-b-2 border-ink">
         <div className="flex items-center gap-2.5">
-          <img src="/logo.jpg" alt="Trạm" className="w-8 h-8 rounded-lg object-cover" />
+          <img src="/logo-sm.webp" alt="Trạm" width={32} height={32} decoding="async" className="w-8 h-8 rounded-lg object-cover" />
           <span className="font-serif font-semibold text-[#EC9D38] tracking-wide text-lg">
             TRẠM ADMIN
           </span>
@@ -82,8 +82,11 @@ export default function AdminLayout({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <img
-                src="/logo.jpg"
+                src="/logo-sm.webp"
                 alt="Logo Trạm"
+                width={40}
+                height={40}
+                decoding="async"
                 className="w-10 h-10 rounded-xl border border-[#EC9D38] object-cover"
               />
               <div>

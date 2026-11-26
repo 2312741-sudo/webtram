@@ -28,7 +28,7 @@ export default function MarqueeBanner() {
   return (
     <div className="relative bg-ink text-paper select-none">
       <TramRibbon height="h-1" />
-      <div className="overflow-hidden py-3">
+      <div className="marquee-wrap overflow-hidden py-3">
         <div className="flex w-max animate-marquee space-x-8">
           {[...items, ...items].map((item, idx) => {
             const Icon = item.Icon;

@@ -19,7 +19,7 @@ import {
   Moped,
 } from "@phosphor-icons/react/dist/ssr";
 import { useCartStore } from "@/store/useCartStore";
-import { formatVND } from "@/lib/utils";
+import { formatVND, getOptimizedImageSrc } from "@/lib/utils";
 import SocialOrderModal from "@/components/SocialOrderModal";
 import BrandIcon from "@/components/BrandIcon";
 import TramRibbon from "@/components/TramRibbon";
@@ -189,8 +189,11 @@ export default function CartPage() {
                   {items.map((item) => (
                     <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-4">
                       <img
-                        src={item.image}
+                        src={getOptimizedImageSrc(item.image)}
                         alt={item.name}
+                        width={80}
+                        height={80}
+                        decoding="async"
                         className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-ink/20 bg-paper shrink-0"
                       />
 
@@ -360,7 +363,7 @@ export default function CartPage() {
                     <div className="space-y-2">
                       <label
                         onClick={() => setPaymentMethod("VIETQR")}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
                           paymentMethod === "VIETQR"
                             ? "border-ink bg-[#FDF4E3] shadow-xs"
                             : "border-ink/15 bg-paper-card hover:bg-paper"
@@ -386,7 +389,7 @@ export default function CartPage() {
 
                       <label
                         onClick={() => setPaymentMethod("COD")}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
                           paymentMethod === "COD"
                             ? "border-ink bg-[#FDF4E3] shadow-xs"
                             : "border-ink/15 bg-paper-card hover:bg-paper"
@@ -412,7 +415,7 @@ export default function CartPage() {
 
                       <label
                         onClick={() => setPaymentMethod("ZALO")}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
                           paymentMethod === "ZALO"
                             ? "border-ink bg-[#FDF4E3] shadow-xs"
                             : "border-ink/15 bg-paper-card hover:bg-paper"
@@ -438,7 +441,7 @@ export default function CartPage() {
 
                       <label
                         onClick={() => setPaymentMethod("MESSENGER")}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
                           paymentMethod === "MESSENGER"
                             ? "border-ink bg-[#FDF4E3] shadow-xs"
                             : "border-ink/15 bg-paper-card hover:bg-paper"
