@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Plus, Check, Eye } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Plus, Check, Eye, Fire } from "@phosphor-icons/react/dist/ssr";
 import { useCartStore } from "@/store/useCartStore";
 import { formatVND } from "@/lib/utils";
 
@@ -24,9 +24,22 @@ interface ProductCardProps {
   index?: number;
 }
 
+function getStationAccent(categoryName: string) {
+  if (categoryName.includes("Trạm Sữa") && !categoryName.includes("Trạm Chanh")) {
+    return { bg: "#2C6779", text: "#FFFFFF", dot: "#2C6779" };
+  }
+  if (categoryName.includes("Trạm Bánh")) {
+    return { bg: "#A1373B", text: "#FFFFFF", dot: "#A1373B" };
+  }
+  return { bg: "#EC9D38", text: "#181C1F", dot: "#EC9D38" };
+}
+
 export default function ProductCard({ product, onSelect, index }: ProductCardProps) {
   const { addItem } = useCartStore();
   const [added, setAdded] = useState(false);
+  const prefersReduced = useReducedMotion();
+
+  const accent = getStationAccent(product.categoryName);
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -40,65 +53,67 @@ export default function ProductCard({ product, onSelect, index }: ProductCardPro
         categoryName: product.categoryName,
       },
       1,
-      false // Do not force open drawer, use snappy Toast instead!
+      false
     );
     setAdded(true);
     setTimeout(() => setAdded(false), 1200);
   };
 
-  const staggerDelay = typeof index === "number" ? (index % 4) * 0.07 : 0;
+  const staggerDelay = typeof index === "number" ? (index % 4) * 0.06 : 0;
 
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: 30, scale: 0.95 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.1, margin: "0px 0px -40px 0px" }}
-      exit={{ opacity: 0, scale: 0.9 }}
+      layout={!prefersReduced}
+      initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1, margin: "0px 0px -30px 0px" }}
+      exit={prefersReduced ? undefined : { opacity: 0, scale: 0.96 }}
       transition={{
-        duration: 0.4,
-        delay: staggerDelay,
+        duration: prefersReduced ? 0 : 0.4,
+        delay: prefersReduced ? 0 : staggerDelay,
         ease: [0.22, 1, 0.36, 1],
       }}
-      whileHover={{ y: -6 }}
+      whileHover={prefersReduced ? undefined : { y: -3 }}
       onClick={() => onSelect && onSelect(product)}
-      className="group bg-white rounded-3xl border-2 border-navy shadow-[0_4px_12px_rgba(45,42,74,0.07)] hover:shadow-[0_16px_32px_rgba(45,42,74,0.16)] transition-shadow duration-300 cursor-pointer overflow-hidden flex flex-col justify-between"
+      className="group bg-paper-card rounded-2xl border border-ink/20 hover:border-ink hover:shadow-tram transition-all duration-200 cursor-pointer overflow-hidden flex flex-col justify-between"
     >
       <div>
-        {/* Product Image */}
-        <div className="relative aspect-square w-full bg-[#fdfbf5] overflow-hidden border-b-2 border-navy">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-            loading="lazy"
-          />
+        {/* Product Image Frame (no dark dim overlay, crisp 1.03 zoom) */}
+        <div className="p-2 pb-0">
+          <div className="relative aspect-square w-full bg-paper rounded-xl overflow-hidden border border-ink/10">
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+              loading="lazy"
+            />
 
-          {/* Overlay quick-view button on hover */}
-          <div className="absolute inset-0 bg-navy/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-navy text-xs font-black shadow-md border border-navy/20">
-              <Eye className="w-3.5 h-3.5 text-teal" />
-              <span>Xem chi tiết</span>
+            {product.isFeatured && (
+              <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 bg-[#A1373B] text-white text-[10px] font-bold uppercase px-2 py-1 rounded-md shadow-xs">
+                <Fire weight="fill" className="w-3 h-3 text-[#EC9D38]" />
+                <span>Bán chạy</span>
+              </span>
+            )}
+
+            {product.subCategory && (
+              <span
+                className="absolute bottom-2.5 left-2.5 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs"
+                style={{ backgroundColor: accent.bg, color: accent.text }}
+              >
+                {product.subCategory}
+              </span>
+            )}
+
+            <span className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-paper-card text-ink text-[11px] font-bold border border-ink/20 shadow-sm pointer-events-none">
+              <Eye weight="duotone" className="w-3.5 h-3.5 text-[#2C6779]" />
+              <span>Chi tiết</span>
             </span>
           </div>
-
-          {/* Badges */}
-          {product.isFeatured && (
-            <span className="absolute top-3 left-3 bg-maroon text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-lg shadow-sm border border-white/20">
-              ✦ Bán chạy
-            </span>
-          )}
-
-          {product.subCategory && (
-            <span className="absolute bottom-3 left-3 bg-navy/85 backdrop-blur-sm text-mustard text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md">
-              {product.subCategory}
-            </span>
-          )}
         </div>
 
         {/* Info */}
-        <div className="p-4 space-y-1.5">
-          <h3 className="font-serif font-black text-navy text-base leading-snug group-hover:text-maroon transition-colors line-clamp-1">
+        <div className="p-4 pb-3 space-y-1">
+          <h3 className="font-serif font-semibold text-ink text-base leading-snug group-hover:text-[#A1373B] transition-colors line-clamp-1">
             {product.name}
           </h3>
           {product.description && (
@@ -110,41 +125,41 @@ export default function ProductCard({ product, onSelect, index }: ProductCardPro
       </div>
 
       {/* Price & Add Button */}
-      <div className="p-4 pt-0">
-        <div className="pt-3 border-t border-navy/10 flex items-center justify-between">
+      <div className="px-4 pb-4">
+        <div className="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
           <div className="flex flex-col">
-            <span className="font-serif font-black text-navy text-base">
+            <span className="font-serif font-semibold text-ink text-base">
               {formatVND(product.price)}
             </span>
             {product.multiPrice && (
-              <span className="text-[10px] font-semibold text-teal -mt-0.5">
+              <span className="text-[10px] font-bold text-[#2C6779] -mt-0.5">
                 {product.multiPrice}
               </span>
             )}
           </div>
 
-          <motion.button
-            whileTap={{ scale: 0.92 }}
+          <button
+            type="button"
             onClick={handleQuickAdd}
-            className={`flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl border-2 border-navy text-xs font-black transition-all ${
+            className={`btn-tactile flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl border-2 border-ink text-xs font-bold ${
               added
-                ? "bg-green-600 text-white border-green-700 shadow-none"
-                : "bg-mustard hover:bg-[#d89e40] text-navy shadow-[0_2px_0_#2D2A4A] active:translate-y-0.5"
+                ? "bg-[#2C6779] text-white shadow-none"
+                : "bg-[#EC9D38] hover:bg-[#D1821F] text-ink shadow-[0_2px_0_#181C1F]"
             }`}
             title="Thêm vào giỏ hàng"
           >
             {added ? (
               <>
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                <Check weight="bold" className="w-3.5 h-3.5" />
                 <span>Đã thêm</span>
               </>
             ) : (
               <>
-                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <Plus weight="bold" className="w-3.5 h-3.5" />
                 <span>Thêm</span>
               </>
             )}
-          </motion.button>
+          </button>
         </div>
       </div>
     </motion.div>

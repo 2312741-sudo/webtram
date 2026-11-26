@@ -12,7 +12,7 @@ export default function ShopLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col justify-between relative selection:bg-mustard selection:text-navy">
+    <div className="min-h-screen flex flex-col justify-between relative selection:bg-amberBrand selection:text-ink">
       <ScrollProgressBar />
       <Navbar />
       <main className="flex-1">{children}</main>

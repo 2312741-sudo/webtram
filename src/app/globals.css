@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,50 +6,101 @@
 
 :root {
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Merriweather', Georgia, serif;
-  --paper: #F6EFDF;
-  --paper-ink: #E9E1CF;
-  --ink: #1C1A2D;
-  --navy: #2D2A4A;
-  --maroon: #7E2930;
-  --maroon-d: #5C1F24;
-  --mustard: #E3A94C;
-  --teal: #1E8E87;
-  --muted: #5D5B63;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --paper: #F6F0E4;
+  --surface: #ECE4D4;
+  --card: #FFFDF9;
+  --ink: #181C1F;
+  --muted: #5B6166;
+  --petrol: #2C6779;
+  --petrol-dark: #1E4B59;
+  --amber: #EC9D38;
+  --amber-dark: #D1821F;
+  --crimson: #A1373B;
+  --crimson-dark: #7E2930;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   color: var(--ink);
   background-color: var(--paper);
-  background-image: 
-    radial-gradient(400px 200px at 15% -10%, rgba(227,169,76,.18), transparent 70%),
-    radial-gradient(500px 300px at 110% 0%, rgba(30,142,135,.15), transparent 60%),
-    repeating-radial-gradient(circle at 10% 10%, rgba(0,0,0,.03) 0 1px, transparent 1px 14px),
-    radial-gradient(1000px 800px at 50% 0%, var(--paper-ink), transparent 70%);
   min-height: 100vh;
   font-family: var(--font-sans);
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, .font-serif {
   font-family: var(--font-serif);
+  letter-spacing: -0.025em;
 }
 
-/* Custom scrollbar */
+/* Keyboard focus ring (taste-skill accessibility standard) */
+:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+}
+
+/* Tactile button step on hover, press on click */
+.btn-tactile {
+  transition:
+    transform 150ms var(--ease-ui),
+    background-color 150ms var(--ease-ui),
+    border-color 150ms var(--ease-ui),
+    box-shadow 150ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+/* Nav link underline animation */
+.nav-link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 180ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link-line:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Custom scrollbar aligned to Trạm palette */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F6EFDF;
+  background: #F6F0E4;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2D2A4A;
+  background: #2C6779;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7E2930;
+  background: #A1373B;
 }
 
-/* Keyframes for dynamic animations */
+/* Marquee animation */
 @keyframes marquee {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
@@ -58,27 +109,22 @@ h1, h2, h3, h4, .font-serif {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 28s linear infinite;
+  animation: marquee 34s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-7px) rotate(1deg); }
-}
-
-.animate-float {
-  animation: float 4.5s ease-in-out infinite;
-}
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.05); }
-}
-
-.animate-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+  .btn-tactile,
+  .nav-link-line::after {
+    transition: none;
+  }
 }

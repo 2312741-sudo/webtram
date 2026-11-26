@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Clock, Sparkles, MapPin } from "lucide-react";
+import { MapPin, Clock } from "@phosphor-icons/react/dist/ssr";
 
 export default function LiveShopStatus() {
   const [isOpenNow, setIsOpenNow] = useState(false);
@@ -15,10 +15,7 @@ export default function LiveShopStatus() {
       const hours = now.getHours();
       const minutes = String(now.getMinutes()).padStart(2, "0");
       setTimeString(`${hours}:${minutes}`);
-
-      // Shop is open 19:00 - 24:00 (19 - 23h59)
-      const open = hours >= 19 && hours <= 23;
-      setIsOpenNow(open);
+      setIsOpenNow(hours >= 19 && hours <= 23);
     };
 
     updateTime();
@@ -26,39 +23,41 @@ export default function LiveShopStatus() {
     return () => clearInterval(interval);
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted) {
+    return (
+      <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-paper text-[11px] font-semibold">
+        <Clock weight="duotone" className="w-3.5 h-3.5 text-[#EC9D38]" />
+        <span>Mở cửa hàng ngày • 19:00 – 24:00</span>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex items-center gap-2 text-xs font-bold">
+    <div className="flex items-center gap-2.5 text-xs font-semibold">
       <div
-        className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border shadow-xs transition-all ${
+        className={`inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border ${
           isOpenNow
-            ? "bg-green-500/10 border-green-600/30 text-green-900"
-            : "bg-[#FFF2D5] border-navy/20 text-navy"
+            ? "bg-[#2C6779]/35 border-[#2C6779] text-white"
+            : "bg-white/10 border-white/15 text-paper"
         }`}
       >
-        <span className="relative flex h-2 w-2">
-          {isOpenNow && (
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-          )}
-          <span
-            className={`relative inline-flex rounded-full h-2 w-2 ${
-              isOpenNow ? "bg-green-600" : "bg-amber-500"
-            }`}
-          ></span>
-        </span>
-
-        <span className="text-[11px] font-extrabold uppercase tracking-wide">
+        <span
+          className={`inline-block rounded-full h-2 w-2 ${
+            isOpenNow ? "bg-emerald-400" : "bg-[#EC9D38]"
+          }`}
+          aria-hidden="true"
+        />
+        <span className="text-[11px] font-bold uppercase tracking-wide">
           {isOpenNow
-            ? "Đang mở cửa đón khách • 19:00 - 24:00"
+            ? "Đang mở cửa đón khách • 19:00 – 24:00"
             : "Đang ủ mẻ mới • Mở cửa 19:00 tối nay"}
         </span>
       </div>
 
-      <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-muted font-bold px-2 py-1 bg-white/60 rounded-full border border-navy/15">
-        <MapPin className="w-3 h-3 text-teal" />
+      <div className="hidden lg:inline-flex items-center gap-1.5 text-[11px] text-paper/80 font-medium px-2.5 py-0.5 bg-white/5 rounded-full border border-white/10">
+        <MapPin weight="duotone" className="w-3.5 h-3.5 text-[#EC9D38]" />
         <span>Đà Lạt {timeString}</span>
-        <span className="text-teal font-black">• 18°C Se lạnh</span>
+        <span className="text-[#EC9D38] font-bold">• Se lạnh</span>
       </div>
     </div>
   );

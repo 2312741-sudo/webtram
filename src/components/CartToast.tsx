@@ -2,9 +2,15 @@
 
 import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, ShoppingBag, X, ArrowRight } from "lucide-react";
+import {
+  CheckCircle,
+  ShoppingBagOpen,
+  X,
+  ArrowRight,
+} from "@phosphor-icons/react/dist/ssr";
 import { useCartStore } from "@/store/useCartStore";
 import { formatVND } from "@/lib/utils";
+import TramRibbon from "./TramRibbon";
 
 export default function CartToast() {
   const { toast, hideToast, setIsOpen } = useCartStore();
@@ -22,65 +28,66 @@ export default function CartToast() {
       {toast && (
         <motion.div
           key={toast.timestamp}
-          initial={{ opacity: 0, y: 30, scale: 0.95 }}
+          initial={{ opacity: 0, y: 24, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 380, damping: 25 }}
-          className="fixed bottom-6 right-4 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] bg-[#F6EFDF] border-3 border-navy rounded-2xl p-3.5 shadow-[0_12px_32px_rgba(45,42,74,0.22)]"
+          exit={{ opacity: 0, y: 16, scale: 0.96 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed bottom-6 right-4 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] bg-paper-card border-2 border-ink rounded-2xl overflow-hidden shadow-tram"
         >
-          <div className="flex items-start gap-3">
-            {/* Image */}
-            <div className="relative w-12 h-12 rounded-xl overflow-hidden border-2 border-navy bg-white shrink-0">
-              <img
-                src={toast.image}
-                alt={toast.name}
-                className="w-full h-full object-cover"
-              />
-              <span className="absolute -bottom-1 -right-1 bg-maroon text-white text-[10px] font-black rounded-full px-1 border border-white">
-                +{toast.quantity}
-              </span>
-            </div>
-
-            {/* Info */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-black text-teal uppercase tracking-wide">
-                <CheckCircle2 className="w-3.5 h-3.5 text-teal" />
-                <span>Đã thêm vào giỏ!</span>
+          <TramRibbon height="h-1" />
+          <div className="p-3.5">
+            <div className="flex items-start gap-3">
+              <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-ink/25 bg-paper shrink-0">
+                <img
+                  src={toast.image}
+                  alt={toast.name}
+                  className="w-full h-full object-cover"
+                />
+                <span className="absolute -bottom-1 -right-1 bg-[#A1373B] text-white text-[10px] font-bold rounded-full px-1 border border-white">
+                  +{toast.quantity}
+                </span>
               </div>
-              <h4 className="font-serif font-black text-navy text-sm truncate leading-snug">
-                {toast.name}
-              </h4>
-              <p className="text-xs font-bold text-maroon">
-                {formatVND(toast.price * toast.quantity)}
-              </p>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#2C6779] uppercase tracking-wide">
+                  <CheckCircle weight="fill" className="w-3.5 h-3.5 text-[#2C6779]" />
+                  <span>Đã thêm vào giỏ</span>
+                </div>
+                <h4 className="font-serif font-semibold text-ink text-sm truncate leading-snug">
+                  {toast.name}
+                </h4>
+                <p className="text-xs font-bold text-[#A1373B]">
+                  {formatVND(toast.price * toast.quantity)}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={hideToast}
+                className="p-1 text-ink/60 hover:text-ink rounded-lg hover:bg-ink/10 transition-colors"
+                aria-label="Đóng thông báo"
+              >
+                <X weight="bold" className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Close button */}
-            <button
-              onClick={hideToast}
-              className="p-1 text-navy/60 hover:text-navy rounded-lg hover:bg-navy/10 transition-colors"
-              aria-label="Đóng thông báo"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Action button */}
-          <div className="mt-2.5 pt-2 border-t border-navy/15 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-muted">
-              Đã lưu vào giỏ hàng
-            </span>
-            <button
-              onClick={() => {
-                hideToast();
-                setIsOpen(true);
-              }}
-              className="inline-flex items-center gap-1 px-3 py-1 bg-mustard hover:bg-[#d89e40] text-navy font-black text-xs rounded-xl border border-navy shadow-[0_2px_0_#2D2A4A] active:translate-y-0.5 transition-all"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>Xem giỏ</span>
-              <ArrowRight className="w-3 h-3" />
-            </button>
+            <div className="mt-2.5 pt-2 border-t border-ink/10 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-muted">
+                Đã lưu vào giỏ hàng
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  hideToast();
+                  setIsOpen(true);
+                }}
+                className="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#EC9D38] hover:bg-[#D1821F] text-ink font-bold text-xs rounded-lg border border-ink shadow-[0_2px_0_#181C1F]"
+              >
+                <ShoppingBagOpen weight="duotone" className="w-3.5 h-3.5" />
+                <span>Xem giỏ</span>
+                <ArrowRight weight="bold" className="w-3 h-3" />
+              </button>
+            </div>
           </div>
         </motion.div>
       )}

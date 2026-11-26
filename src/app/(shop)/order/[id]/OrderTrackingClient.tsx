@@ -3,18 +3,17 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  CheckCircle2,
-  Clock,
   QrCode,
   Copy,
   Check,
-  Phone,
-  MessageCircle,
+  PhoneCall,
   ArrowLeft,
-  Sparkles,
-} from "lucide-react";
+  SealCheck,
+} from "@phosphor-icons/react/dist/ssr";
 import confetti from "canvas-confetti";
 import { formatVND, ORDER_STATUS_MAP } from "@/lib/utils";
+import BrandIcon from "@/components/BrandIcon";
+import TramRibbon from "@/components/TramRibbon";
 
 interface OrderTrackingClientProps {
   order: any;
@@ -33,7 +32,7 @@ export default function OrderTrackingClient({
         particleCount: 75,
         spread: 65,
         origin: { y: 0.55 },
-        colors: ["#7E2930", "#E3A94C", "#1E8E87", "#2D2A4A", "#F6EFDF"],
+        colors: ["#A1373B", "#EC9D38", "#2C6779", "#181C1F", "#F6F0E4"],
       });
     } catch (e) {
       // ignore
@@ -42,8 +41,8 @@ export default function OrderTrackingClient({
 
   const statusInfo = ORDER_STATUS_MAP[order.status] || {
     label: order.status,
-    color: "text-navy",
-    bg: "bg-navy/10 border-navy/20",
+    color: "text-ink",
+    bg: "bg-ink/10 border-ink/20",
   };
 
   const steps = [
@@ -63,49 +62,49 @@ export default function OrderTrackingClient({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      
-      {/* Top action bar */}
-      <div className="flex items-center justify-between">
+    <div className="max-w-4xl mx-auto px-5 sm:px-8 py-10 space-y-8">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <Link
           href="/menu"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-navy hover:text-maroon transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-ink hover:text-[#A1373B] transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft weight="bold" className="w-4 h-4" />
           <span>Tiếp tục xem thực đơn</span>
         </Link>
-        <span className="text-xs font-bold text-muted">
+        <span className="text-xs font-semibold text-muted">
           Ngày đặt: {new Date(order.createdAt).toLocaleString("vi-VN")}
         </span>
       </div>
 
       {/* Main Order Card */}
-      <div className="bg-white rounded-3xl border-3 border-navy shadow-[0_12px_36px_rgba(45,42,74,0.12)] overflow-hidden">
-        
+      <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
+        <TramRibbon height="h-1.5" />
+
         {/* Banner Status */}
-        <div className="bg-[#FFF2D5] p-6 border-b-2 border-navy flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#FDF4E3] p-6 border-b border-ink/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-black uppercase text-maroon tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-mustard" />
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-[#A1373B] tracking-wider">
+              <SealCheck weight="duotone" className="w-4 h-4 text-[#2C6779]" />
               <span>Đơn Hàng Trạm Đà Lạt</span>
             </div>
-            <div className="font-serif text-3xl font-black text-navy tracking-tight mt-0.5">
+            <div className="font-serif text-3xl font-semibold text-ink tracking-tight mt-0.5">
               #{order.orderCode}
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <span
-              className={`px-4 py-2 rounded-xl border-2 text-xs font-black uppercase tracking-wider ${statusInfo.bg} ${statusInfo.color}`}
+              className={`px-3.5 py-1.5 rounded-xl border text-xs font-bold uppercase tracking-wider ${statusInfo.bg} ${statusInfo.color}`}
             >
               {statusInfo.label}
             </span>
             {order.isPaid ? (
-              <span className="px-3.5 py-2 rounded-xl border-2 border-green-600 bg-green-100 text-green-900 text-xs font-black uppercase shadow-xs">
-                ✓ Đã thanh toán
+              <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-[#2D8A56]/50 bg-[#E7F5EC] text-[#1B5E3A] text-xs font-bold uppercase">
+                <Check weight="bold" className="w-3.5 h-3.5" />
+                <span>Đã thanh toán</span>
               </span>
             ) : (
-              <span className="px-3.5 py-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-xs font-black uppercase shadow-xs">
+              <span className="px-3.5 py-1.5 rounded-xl border border-[#EC9D38]/60 bg-[#FDF4E3] text-[#8C520D] text-xs font-bold uppercase">
                 Chờ thanh toán
               </span>
             )}
@@ -113,7 +112,7 @@ export default function OrderTrackingClient({
         </div>
 
         {/* Stepper Status Progress */}
-        <div className="p-6 border-b-2 border-navy/10 bg-[#F6EFDF]/40">
+        <div className="p-6 border-b border-ink/15 bg-paper">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
             {steps.map((step, idx) => {
               const isPastOrCurrent =
@@ -123,16 +122,16 @@ export default function OrderTrackingClient({
               return (
                 <div
                   key={step.key}
-                  className={`p-3 rounded-2xl border-2 transition-all ${
+                  className={`p-3 rounded-xl border transition-all ${
                     isCurrent
-                      ? "bg-maroon text-white border-navy shadow-sm font-black relative"
+                      ? "bg-[#A1373B] text-white border-ink shadow-xs font-bold"
                       : isPastOrCurrent
-                      ? "bg-white text-navy border-navy/40 font-bold"
-                      : "bg-white/40 text-muted/60 border-dashed border-navy/20 font-medium"
+                      ? "bg-paper-card text-ink border-ink/40 font-bold"
+                      : "bg-paper-card/50 text-muted border-dashed border-ink/20 font-medium"
                   }`}
                 >
-                  <div className="text-xs mb-1">
-                    {isCurrent ? "✦ Đang xử lý" : `Bước ${idx + 1}`}
+                  <div className="text-[11px] mb-0.5 opacity-85">
+                    {isCurrent ? "Đang xử lý" : `Bước ${idx + 1}`}
                   </div>
                   <div className="text-xs leading-tight">{step.label}</div>
                 </div>
@@ -143,22 +142,18 @@ export default function OrderTrackingClient({
 
         {/* Body content */}
         <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
-          
-          {/* LEFT: Customer & Items Breakdown (7 cols) */}
           <div className="md:col-span-7 space-y-6">
-            
-            {/* Customer Details */}
             <div className="space-y-2">
-              <h3 className="font-serif text-base font-black text-navy uppercase">
+              <h3 className="font-serif text-base font-semibold text-ink uppercase">
                 Thông tin người nhận
               </h3>
-              <div className="bg-[#F6EFDF]/60 rounded-2xl p-4 border border-navy/15 text-sm space-y-1.5 text-navy">
+              <div className="bg-paper rounded-2xl p-4 border border-ink/15 text-sm space-y-1.5 text-ink">
                 <div>
                   <strong>Họ tên:</strong> {order.customerName}
                 </div>
                 <div>
                   <strong>Điện thoại:</strong>{" "}
-                  <a href={`tel:${order.phone}`} className="text-maroon font-bold underline">
+                  <a href={`tel:${order.phone}`} className="text-[#A1373B] font-bold underline">
                     {order.phone}
                   </a>
                 </div>
@@ -176,52 +171,51 @@ export default function OrderTrackingClient({
               </div>
             </div>
 
-            {/* Items List */}
             <div className="space-y-2">
-              <h3 className="font-serif text-base font-black text-navy uppercase">
+              <h3 className="font-serif text-base font-semibold text-ink uppercase">
                 Chi tiết món ({order.items.length})
               </h3>
-              <div className="divide-y divide-navy/10 border-2 border-navy/20 rounded-2xl bg-white overflow-hidden">
+              <div className="divide-y divide-ink/10 border border-ink/20 rounded-2xl bg-paper-card overflow-hidden">
                 {order.items.map((item: any) => (
                   <div key={item.id} className="p-3.5 flex items-center justify-between text-sm">
                     <div>
-                      <div className="font-bold text-navy">{item.name}</div>
+                      <div className="font-bold text-ink">{item.name}</div>
                       {item.subCategory && (
-                        <div className="text-[11px] text-teal font-medium">{item.subCategory}</div>
+                        <div className="text-[11px] text-[#2C6779] font-medium">
+                          {item.subCategory}
+                        </div>
                       )}
                     </div>
                     <div className="text-right">
-                      <div className="font-black text-navy">
+                      <div className="font-bold text-ink">
                         {item.quantity} x {formatVND(item.price)}
                       </div>
-                      <div className="text-xs font-extrabold text-maroon">
+                      <div className="text-xs font-bold text-[#A1373B]">
                         {formatVND(item.quantity * item.price)}
                       </div>
                     </div>
                   </div>
                 ))}
-                
-                {/* Total */}
-                <div className="p-4 bg-[#FFF2D5] flex items-center justify-between text-base font-black text-navy border-t-2 border-navy/20">
+
+                <div className="p-4 bg-[#FDF4E3] flex items-center justify-between text-base font-bold text-ink border-t border-ink/15">
                   <span>Tổng tiền thanh toán:</span>
-                  <span className="font-serif text-2xl text-maroon font-black">
+                  <span className="font-serif text-2xl text-[#A1373B] font-bold">
                     {formatVND(order.totalPrice)}
                   </span>
                 </div>
               </div>
             </div>
-
           </div>
 
-          {/* RIGHT: VietQR Transfer Code (5 cols) */}
-          <div className="md:col-span-5 flex flex-col justify-between">
-            <div className="bg-[#FFFDF7] p-5 rounded-3xl border-2 border-navy shadow-[0_4px_12px_rgba(45,42,74,0.06)] space-y-4 text-center">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal/15 text-teal-dark rounded-full text-xs font-black uppercase">
-                <QrCode className="w-3.5 h-3.5" />
+          {/* RIGHT: VietQR & Support */}
+          <div className="md:col-span-5 flex flex-col justify-between gap-4">
+            <div className="bg-paper p-5 rounded-2xl border-2 border-ink space-y-4 text-center">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E8F1F4] text-[#1E4B59] rounded-full text-xs font-bold uppercase">
+                <QrCode weight="duotone" className="w-3.5 h-3.5" />
                 <span>Mã QR Thanh Toán Tự Động</span>
               </div>
 
-              <div className="relative mx-auto max-w-[220px] bg-white p-3 rounded-2xl border-2 border-navy shadow-inner">
+              <div className="relative mx-auto max-w-[220px] bg-white p-3 rounded-xl border border-ink/25">
                 <img
                   src={vietQrUrl}
                   alt="Mã QR Chuyển Khoản"
@@ -229,7 +223,7 @@ export default function OrderTrackingClient({
                 />
               </div>
 
-              <div className="text-xs space-y-1.5 text-navy/90 text-left bg-[#F6EFDF] p-3.5 rounded-xl border border-navy/15">
+              <div className="text-xs space-y-1.5 text-ink text-left bg-paper-card p-3.5 rounded-xl border border-ink/15">
                 <div>
                   <strong>Ngân hàng:</strong> MB Bank (Quân Đội)
                 </div>
@@ -240,33 +234,40 @@ export default function OrderTrackingClient({
                 <div>
                   <strong>Chủ tài khoản:</strong> TRAM CHANH DA LAT
                 </div>
-                <div className="flex items-center justify-between pt-1 border-t border-navy/10">
+                <div className="flex items-center justify-between pt-1.5 border-t border-ink/10">
                   <span>
                     <strong>Nội dung:</strong>{" "}
-                    <span className="font-mono font-bold text-maroon">
+                    <span className="font-mono font-bold text-[#A1373B]">
                       TRAM {order.orderCode}
                     </span>
                   </span>
                   <button
+                    type="button"
                     onClick={copyTransferContent}
-                    className="p-1 text-navy hover:text-maroon transition-colors"
+                    className="p-1 text-ink hover:text-[#A1373B] transition-colors"
                     title="Sao chép nội dung"
+                    aria-label="Sao chép nội dung chuyển khoản"
                   >
-                    {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                    {copied ? (
+                      <Check weight="bold" className="w-4 h-4 text-[#2C6779]" />
+                    ) : (
+                      <Copy weight="duotone" className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Support hotline & messaging */}
-            <div className="pt-4 flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               <a
                 href="https://www.facebook.com/messages/t/115777478290228"
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:brightness-110 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-[0_3px_0_#2D2A4A] active:translate-y-0.5"
+                className="btn-tactile w-full py-3 px-4 bg-[#1877F2] text-white rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                <MessageCircle className="w-4 h-4" />
+                <span className="w-5 h-5 rounded bg-white flex items-center justify-center">
+                  <BrandIcon name="messenger" className="w-3.5 h-3.5" />
+                </span>
                 <span>Nhắn Tin Messenger Cho Trạm</span>
               </a>
 
@@ -274,27 +275,25 @@ export default function OrderTrackingClient({
                 href="https://zalo.me/0941668405"
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-3 bg-[#0068FF] hover:brightness-110 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-[0_3px_0_#2D2A4A] active:translate-y-0.5"
+                className="btn-tactile w-full py-3 px-4 bg-[#0068FF] text-white rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                <MessageCircle className="w-4 h-4" />
+                <span className="w-5 h-5 rounded bg-white flex items-center justify-center">
+                  <BrandIcon name="zalo" className="w-4 h-4" />
+                </span>
                 <span>Xác Nhận Qua Zalo Nhanh</span>
               </a>
 
               <a
                 href="tel:0941668405"
-                className="w-full py-2.5 bg-navy hover:bg-navy-dark text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+                className="btn-tactile w-full py-2.5 px-4 bg-ink hover:bg-ink-soft text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                <Phone className="w-3.5 h-3.5" />
+                <PhoneCall weight="duotone" className="w-4 h-4 text-[#EC9D38]" />
                 <span>Hotline: 0941 668 405</span>
               </a>
             </div>
-
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 }

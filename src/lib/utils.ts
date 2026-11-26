@@ -36,32 +36,32 @@ export const ORDER_STATUS_MAP: Record<
 > = {
   PENDING: {
     label: "Chờ xác nhận",
-    color: "text-amber-800",
-    bg: "bg-amber-100 border-amber-300",
+    color: "text-[#8C520D]",
+    bg: "bg-[#FDF4E3] border-[#EC9D38]/50",
   },
   CONFIRMED: {
     label: "Đã xác nhận",
-    color: "text-blue-800",
-    bg: "bg-blue-100 border-blue-300",
+    color: "text-[#1E4B59]",
+    bg: "bg-[#E8F1F4] border-[#2C6779]/40",
   },
   PREPARING: {
     label: "Đang pha chế",
-    color: "text-purple-800",
-    bg: "bg-purple-100 border-purple-300",
+    color: "text-[#13343E]",
+    bg: "bg-[#DCEAEF] border-[#2C6779]/60",
   },
   DELIVERING: {
     label: "Đang giao hàng",
-    color: "text-teal-800",
-    bg: "bg-teal-100 border-teal-300",
+    color: "text-[#1E4B59]",
+    bg: "bg-[#E8F1F4] border-[#2C6779]/50",
   },
   COMPLETED: {
     label: "Hoàn tất",
-    color: "text-green-800",
-    bg: "bg-green-100 border-green-300",
+    color: "text-[#1B5E3A]",
+    bg: "bg-[#E7F5EC] border-[#2D8A56]/40",
   },
   CANCELLED: {
     label: "Đã hủy",
-    color: "text-red-800",
-    bg: "bg-red-100 border-red-300",
+    color: "text-[#7E2930]",
+    bg: "bg-[#FAECEC] border-[#A1373B]/40",
   },
 };

@@ -2,19 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  ClipboardList,
-  Filter,
-  Check,
-  ExternalLink,
-  Phone,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Truck,
-  Coffee,
-} from "lucide-react";
-import { formatVND, ORDER_STATUS_MAP } from "@/lib/utils";
+import { ArrowUpRight, Check, X } from "@phosphor-icons/react/dist/ssr";
+import { formatVND } from "@/lib/utils";
+import TramRibbon from "@/components/TramRibbon";
 
 interface OrderItemData {
   id: string;
@@ -108,14 +98,12 @@ export default function AdminOrdersClient({
 
   return (
     <div className="space-y-6">
-      
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-black uppercase text-maroon tracking-wider">
+          <span className="text-xs font-bold uppercase text-[#A1373B] tracking-wider">
             Quản Lý Đơn Hàng
           </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-black text-navy">
+          <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
             Danh Sách Đơn Hàng ({orders.length})
           </h1>
         </div>
@@ -131,11 +119,12 @@ export default function AdminOrdersClient({
           return (
             <button
               key={st.key}
+              type="button"
               onClick={() => setStatusFilter(st.key)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-navy transition-all ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border-2 border-ink transition-all ${
                 statusFilter === st.key
-                  ? "bg-navy text-white shadow-sm"
-                  : "bg-white text-navy hover:bg-navy/5"
+                  ? "bg-ink text-[#EC9D38] shadow-xs"
+                  : "bg-paper-card text-ink hover:bg-white"
               }`}
             >
               {st.label} ({count})
@@ -147,40 +136,33 @@ export default function AdminOrdersClient({
       {/* Orders List */}
       <div className="space-y-4">
         {filteredOrders.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center text-muted border-2 border-navy">
+          <div className="bg-paper-card rounded-3xl p-12 text-center text-muted border-2 border-ink">
             Không có đơn hàng nào trong mục này.
           </div>
         ) : (
-          filteredOrders.map((order) => {
-            const statusInfo = ORDER_STATUS_MAP[order.status] || {
-              label: order.status,
-              color: "text-navy",
-              bg: "bg-navy/10 border-navy/20",
-            };
-
-            return (
-              <div
-                key={order.id}
-                className="bg-white rounded-3xl border-2 border-navy p-5 shadow-[0_4px_12px_rgba(45,42,74,0.06)] space-y-4 hover:shadow-md transition-shadow"
-              >
-                {/* Header row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-navy/10">
+          filteredOrders.map((order) => (
+            <div
+              key={order.id}
+              className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram-card overflow-hidden hover:shadow-tram transition-shadow"
+            >
+              <TramRibbon height="h-1" />
+              <div className="p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-ink/15">
                   <div className="flex items-center gap-3">
-                    <span className="font-serif text-xl font-black text-navy">
+                    <span className="font-serif text-xl font-bold text-ink">
                       #{order.orderCode}
                     </span>
-                    <span className="text-xs text-muted font-bold">
+                    <span className="text-xs text-muted font-semibold">
                       {new Date(order.createdAt).toLocaleString("vi-VN")}
                     </span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {/* Status Changer Select */}
                     <select
                       value={order.status}
                       disabled={updatingId === order.id}
                       onChange={(e) => handleUpdateStatus(order.id, e.target.value)}
-                      className="px-3 py-1.5 rounded-xl border-2 border-navy bg-[#F6EFDF] text-xs font-black uppercase text-navy focus:outline-none cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl border-2 border-ink bg-paper text-xs font-bold uppercase text-ink focus:outline-none cursor-pointer"
                     >
                       <option value="PENDING">Chờ xác nhận</option>
                       <option value="CONFIRMED">Đã xác nhận</option>
@@ -190,41 +172,50 @@ export default function AdminOrdersClient({
                       <option value="CANCELLED">Hủy đơn</option>
                     </select>
 
-                    {/* Paid toggle button */}
                     <button
+                      type="button"
                       onClick={() => handleTogglePaid(order.id, order.isPaid)}
                       disabled={updatingId === order.id}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase border-2 transition-all ${
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold uppercase border-2 transition-all ${
                         order.isPaid
-                          ? "bg-green-100 border-green-600 text-green-800"
-                          : "bg-amber-100 border-amber-500 text-amber-800"
+                          ? "bg-[#E7F5EC] border-[#2D8A56] text-[#1B5E3A]"
+                          : "bg-[#FDF4E3] border-[#EC9D38] text-[#8C520D]"
                       }`}
                       title="Bấm để chuyển trạng thái thanh toán"
                     >
-                      {order.isPaid ? "✓ Đã thanh toán" : "✕ Chưa thanh toán"}
+                      {order.isPaid ? (
+                        <>
+                          <Check weight="bold" className="w-3.5 h-3.5" />
+                          <span>Đã thanh toán</span>
+                        </>
+                      ) : (
+                        <>
+                          <X weight="bold" className="w-3.5 h-3.5" />
+                          <span>Chưa thanh toán</span>
+                        </>
+                      )}
                     </button>
 
                     <Link
                       href={`/order/${order.orderCode}`}
                       target="_blank"
-                      className="p-2 text-navy hover:text-maroon border-2 border-navy rounded-xl hover:bg-navy/5 transition-all"
+                      className="p-2 text-ink hover:text-[#A1373B] border-2 border-ink rounded-xl hover:bg-ink/5 transition-all"
                       title="Xem trang khách hàng"
+                      aria-label="Xem trang khách hàng"
                     >
-                      <ExternalLink className="w-4 h-4" />
+                      <ArrowUpRight weight="bold" className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>
 
-                {/* Details row */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-sm text-navy">
-                  {/* Customer Info (5 cols) */}
-                  <div className="md:col-span-5 space-y-1 bg-[#F6EFDF]/40 p-3.5 rounded-2xl border border-navy/10 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-sm text-ink">
+                  <div className="md:col-span-5 space-y-1 bg-paper p-3.5 rounded-2xl border border-ink/15 text-xs">
                     <div>
                       <strong>Khách hàng:</strong> {order.customerName}
                     </div>
                     <div>
                       <strong>Điện thoại:</strong>{" "}
-                      <a href={`tel:${order.phone}`} className="text-maroon font-bold underline">
+                      <a href={`tel:${order.phone}`} className="text-[#A1373B] font-bold underline">
                         {order.phone}
                       </a>
                     </div>
@@ -241,41 +232,39 @@ export default function AdminOrdersClient({
                     </div>
                   </div>
 
-                  {/* Items Ordered (7 cols) */}
                   <div className="md:col-span-7 space-y-2">
-                    <div className="text-xs font-black uppercase text-muted">
+                    <div className="text-xs font-bold uppercase text-muted">
                       Món đặt ({order.items.length}):
                     </div>
                     <div className="space-y-1.5">
                       {order.items.map((item) => (
                         <div
                           key={item.id}
-                          className="flex items-center justify-between text-xs p-2 bg-[#F6EFDF]/20 rounded-lg border border-navy/10"
+                          className="flex items-center justify-between text-xs p-2.5 bg-paper rounded-xl border border-ink/10"
                         >
                           <span className="font-bold">
                             {item.quantity}x {item.name}
                           </span>
-                          <span className="font-black text-maroon">
+                          <span className="font-bold text-[#A1373B]">
                             {formatVND(item.quantity * item.price)}
                           </span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="pt-2 flex justify-between items-center text-sm font-black text-navy border-t border-navy/10">
+                    <div className="pt-2 flex justify-between items-center text-sm font-bold text-ink border-t border-ink/15">
                       <span>Tổng thu:</span>
-                      <span className="font-serif text-lg text-maroon">
+                      <span className="font-serif text-lg text-[#A1373B]">
                         {formatVND(order.totalPrice)}
                       </span>
                     </div>
                   </div>
                 </div>
               </div>
-            );
-          })
+            </div>
+          ))
         )}
       </div>
-
     </div>
   );
 }

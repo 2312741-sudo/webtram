@@ -10,27 +10,46 @@ const config: Config = {
     extend: {
       colors: {
         paper: {
-          DEFAULT: "#F6EFDF",
-          ink: "#E9E1CF",
+          DEFAULT: "#F6F0E4",
+          ink: "#ECE4D4",
+          card: "#FFFDF9",
         },
-        ink: "#1C1A2D",
+        ink: {
+          DEFAULT: "#181C1F",
+          soft: "#272D32",
+        },
         navy: {
-          DEFAULT: "#2D2A4A",
-          dark: "#1B1930",
+          DEFAULT: "#181C1F",
+          dark: "#0F1214",
         },
         maroon: {
-          DEFAULT: "#7E2930",
-          dark: "#5C1F24",
+          DEFAULT: "#A1373B",
+          dark: "#7E2930",
+          soft: "#FAECEC",
         },
         mustard: {
-          DEFAULT: "#E3A94C",
-          light: "#FFF2D5",
+          DEFAULT: "#EC9D38",
+          dark: "#D1821F",
+          light: "#FDF4E3",
+        },
+        amberBrand: {
+          DEFAULT: "#EC9D38",
+          dark: "#D1821F",
+          light: "#FDF4E3",
         },
         teal: {
-          DEFAULT: "#1E8E87",
-          dark: "#14615C",
+          DEFAULT: "#2C6779",
+          dark: "#1E4B59",
+          deep: "#13343E",
+          soft: "#E8F1F4",
         },
-        muted: "#5D5B63",
+        petrol: {
+          DEFAULT: "#2C6779",
+          dark: "#1E4B59",
+          deep: "#13343E",
+          soft: "#E8F1F4",
+        },
+        muted: "#5B6166",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
@@ -40,9 +59,9 @@ const config: Config = {
         tram: "18px",
       },
       boxShadow: {
-        tram: "0 10px 30px rgba(45,42,74,.12), 0 2px 8px rgba(45,42,74,.08)",
-        "tram-card": "0 8px 24px rgba(45,42,74,.10)",
-        "tram-hard": "0 4px 0 #2D2A4A",
+        tram: "0 12px 32px rgba(24, 28, 31, 0.10), 0 2px 8px rgba(24, 28, 31, 0.06)",
+        "tram-card": "0 8px 24px rgba(24, 28, 31, 0.08)",
+        "tram-hard": "0 3px 0 #181C1F",
       },
     },
   },

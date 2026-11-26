@@ -1,21 +1,22 @@
 "use client";
 
 import React, { useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
-  Lock,
+  LockKey,
   User,
   Eye,
-  EyeOff,
+  EyeSlash,
   ArrowRight,
   ShieldCheck,
-  AlertCircle,
+  WarningCircle,
   ArrowLeft,
-} from "lucide-react";
+  Key,
+} from "@phosphor-icons/react/dist/ssr";
+import TramRibbon from "@/components/TramRibbon";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/admin";
 
@@ -48,7 +49,6 @@ function LoginForm() {
         throw new Error(data.error || "Tài khoản hoặc mật khẩu không chính xác");
       }
 
-      // Successful login -> Full page navigation ensures fresh cookie is sent
       window.location.href = callbackUrl;
     } catch (err: any) {
       setError(err.message || "Đăng nhập thất bại");
@@ -64,144 +64,147 @@ function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-md bg-white rounded-3xl border-3 border-navy shadow-[0_16px_40px_rgba(45,42,74,0.14)] p-7 sm:p-9 space-y-6">
-      
-      {/* Brand header */}
-      <div className="text-center space-y-2">
-        <div className="relative inline-block">
-          <img
-            src="/logo.jpg"
-            alt="Logo Trạm"
-            className="w-16 h-16 rounded-2xl border-2 border-navy mx-auto object-cover shadow-sm"
-          />
-          <span className="absolute -bottom-1 -right-1 bg-mustard p-1 rounded-full border border-navy shadow-xs">
-            <ShieldCheck className="w-4 h-4 text-navy" />
-          </span>
-        </div>
+    <div className="w-full max-w-md bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
+      <TramRibbon height="h-1.5" />
 
-        <h1 className="font-serif text-2xl font-black text-navy uppercase tracking-wide">
-          Trạm Quản Trị CMS
-        </h1>
-        <p className="text-xs text-muted font-semibold">
-          Đăng nhập để quản lý thực đơn, xem doanh thu và xử lý đơn hàng
-        </p>
-      </div>
-
-      {/* Error message */}
-      {error && (
-        <div className="p-3.5 rounded-xl bg-red-50 border-2 border-red-300 text-red-700 text-xs font-bold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        
-        {/* Username */}
-        <div>
-          <label className="block text-xs font-black uppercase text-navy mb-1.5">
-            Tên tài khoản
-          </label>
-          <div className="relative">
-            <input
-              type="text"
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Nhập tên tài khoản"
-              className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F6EFDF]/40 border-2 border-navy/40 focus:border-navy focus:bg-white text-sm font-bold text-navy outline-none transition-all"
+      <div className="p-7 sm:p-9 space-y-6">
+        <div className="text-center space-y-2">
+          <div className="relative inline-block">
+            <img
+              src="/logo.jpg"
+              alt="Logo Trạm"
+              className="w-16 h-16 rounded-2xl border-2 border-ink mx-auto object-cover shadow-xs"
             />
-            <User className="w-4 h-4 text-navy/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <span className="absolute -bottom-1 -right-1 bg-[#EC9D38] p-1 rounded-full border border-ink">
+              <ShieldCheck weight="duotone" className="w-4 h-4 text-ink" />
+            </span>
           </div>
+
+          <h1 className="font-serif text-2xl font-semibold text-ink uppercase tracking-wide">
+            Trạm Quản Trị CMS
+          </h1>
+          <p className="text-xs text-muted font-medium">
+            Đăng nhập để quản lý thực đơn, xem doanh thu và xử lý đơn hàng
+          </p>
         </div>
 
-        {/* Password */}
-        <div>
-          <label className="block text-xs font-black uppercase text-navy mb-1.5">
-            Mật khẩu bảo mật
-          </label>
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Nhập mật khẩu (tramdalat2026)"
-              className="w-full pl-10 pr-11 py-3 rounded-xl bg-[#F6EFDF]/40 border-2 border-navy/40 focus:border-navy focus:bg-white text-sm font-bold text-navy outline-none transition-all"
-            />
-            <Lock className="w-4 h-4 text-navy/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        {error && (
+          <div className="p-3.5 rounded-xl bg-[#FAECEC] border border-[#A1373B]/40 text-[#7E2930] text-xs font-bold flex items-center gap-2">
+            <WarningCircle weight="duotone" className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+              Tên tài khoản
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Nhập tên tài khoản"
+                className="w-full pl-10 pr-4 py-3 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-bold text-ink outline-none transition-colors"
+              />
+              <User weight="duotone" className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+              Mật khẩu bảo mật
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Nhập mật khẩu (tramdalat2026)"
+                className="w-full pl-10 pr-11 py-3 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-bold text-ink outline-none transition-colors"
+              />
+              <LockKey weight="duotone" className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/60 hover:text-ink p-1"
+              >
+                {showPassword ? (
+                  <EyeSlash weight="duotone" className="w-4 h-4" />
+                ) : (
+                  <Eye weight="duotone" className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-2">
             <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-navy/50 hover:text-navy p-1"
+              type="submit"
+              disabled={isLoading}
+              className="btn-tactile w-full py-4 bg-[#A1373B] hover:bg-[#7E2930] text-white font-bold text-xs uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {isLoading ? (
+                <span>Đang xác thực...</span>
+              ) : (
+                <>
+                  <span>Đăng Nhập Vào Hệ Thống</span>
+                  <ArrowRight weight="bold" className="w-4 h-4" />
+                </>
+              )}
             </button>
           </div>
-        </div>
+        </form>
 
-        {/* Submit button */}
-        <div className="pt-2">
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-4 bg-maroon hover:bg-maroon-dark text-white font-black text-xs uppercase tracking-wider rounded-xl border-2 border-navy shadow-[0_4px_0_#2D2A4A] active:translate-y-0.5 active:shadow-[0_2px_0_#2D2A4A] flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-          >
-            {isLoading ? (
-              <span>Đang xác thực...</span>
-            ) : (
-              <>
-                <span>Đăng Nhập Vào Hệ Thống</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
-        </div>
-      </form>
-
-      {/* Credentials helper hint with Click-to-autofill */}
-      <div
-        onClick={handleAutoFill}
-        className="bg-[#FFF2D5] hover:bg-[#FFE6B3] cursor-pointer rounded-2xl border-2 border-navy/20 p-3.5 text-xs text-navy/90 space-y-1.5 transition-all shadow-xs"
-        title="Bấm vào để tự động điền tài khoản & mật khẩu"
-      >
-        <div className="font-bold text-maroon flex items-center justify-between">
-          <span className="flex items-center gap-1 font-black">🔑 Tài khoản đăng nhập mặc định:</span>
-          <span className="text-[10px] bg-maroon text-white font-black px-2 py-0.5 rounded-md shadow-xs">
-            Bấm để tự điền
-          </span>
-        </div>
-        <div className="font-mono text-[11px] space-y-0.5 pt-0.5">
-          <div>• Tài khoản: <strong>admin</strong></div>
-          <div>• Mật khẩu: <strong>tramdalat2026</strong></div>
+        <div
+          onClick={handleAutoFill}
+          className="bg-[#FDF4E3] hover:bg-[#FCE8C2] cursor-pointer rounded-2xl border border-ink/25 p-3.5 text-xs text-ink space-y-1.5 transition-colors"
+          title="Bấm vào để tự động điền tài khoản & mật khẩu"
+        >
+          <div className="font-bold text-[#A1373B] flex items-center justify-between">
+            <span className="flex items-center gap-1.5 font-bold">
+              <Key weight="duotone" className="w-4 h-4 text-[#A1373B]" />
+              <span>Tài khoản đăng nhập mặc định:</span>
+            </span>
+            <span className="text-[10px] bg-[#A1373B] text-white font-bold px-2 py-0.5 rounded-md">
+              Bấm để tự điền
+            </span>
+          </div>
+          <div className="font-mono text-[11px] space-y-0.5 pt-0.5">
+            <div>• Tài khoản: <strong>admin</strong></div>
+            <div>• Mật khẩu: <strong>tramdalat2026</strong></div>
+          </div>
         </div>
       </div>
-
     </div>
   );
 }
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen bg-[#F0EAE1] flex flex-col justify-center items-center p-4">
-      {/* Back to shop button */}
+    <div className="min-h-screen bg-paper flex flex-col justify-center items-center p-4">
       <div className="w-full max-w-md mb-4 flex justify-between items-center">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-navy hover:text-maroon transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-ink hover:text-[#A1373B] transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft weight="bold" className="w-4 h-4" />
           <span>Về trang chủ Trạm</span>
         </Link>
         <span className="text-xs text-muted font-bold">Hệ Thống Trạm Đà Lạt</span>
       </div>
 
-      <Suspense fallback={
-        <div className="w-full max-w-md bg-white rounded-3xl p-10 text-center font-bold text-navy">
-          Đang tải trang đăng nhập...
-        </div>
-      }>
+      <Suspense
+        fallback={
+          <div className="w-full max-w-md bg-paper-card rounded-3xl p-10 text-center font-bold text-ink">
+            Đang tải trang đăng nhập...
+          </div>
+        }
+      >
         <LoginForm />
       </Suspense>
 

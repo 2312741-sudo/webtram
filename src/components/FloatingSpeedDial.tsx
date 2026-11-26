@@ -1,16 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  MessageCircle,
-  Phone,
+  ChatsCircle,
+  PhoneCall,
   MapPin,
-  Clock,
   X,
-  ExternalLink,
-  Sparkles,
-} from "lucide-react";
+  ArrowUpRight,
+} from "@phosphor-icons/react/dist/ssr";
+import BrandIcon from "./BrandIcon";
+import TramRibbon from "./TramRibbon";
 
 export default function FloatingSpeedDial() {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,136 +21,136 @@ export default function FloatingSpeedDial() {
       <AnimatePresence>
         {isOpen && (
           <>
-            {/* Backdrop for mobile */}
             <div
-              className="fixed inset-0 bg-navy/20 sm:hidden z-10"
+              className="fixed inset-0 bg-ink/25 sm:hidden z-10"
               onClick={() => setIsOpen(false)}
             />
 
-            {/* Menu Popup */}
             <motion.div
-              initial={{ opacity: 0, y: 15, scale: 0.9 }}
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 15, scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className="relative z-20 mb-3 w-72 bg-[#F6EFDF] border-3 border-navy rounded-3xl p-4 shadow-[0_16px_36px_rgba(45,42,74,0.25)] space-y-3"
+              exit={{ opacity: 0, y: 12, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-20 mb-3 w-72 bg-paper border-2 border-ink rounded-2xl overflow-hidden shadow-tram"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-navy/15">
-                <div className="flex items-center gap-2">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                  </span>
-                  <span className="font-serif font-black text-xs text-navy uppercase tracking-wider">
-                    Hỗ trợ nhanh • Trạm
-                  </span>
+              <TramRibbon height="h-1" />
+
+              <div className="p-4 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-ink/15">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                    <span className="font-serif font-semibold text-xs text-ink uppercase tracking-wider">
+                      Hỗ trợ nhanh • Trạm
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Đóng bảng hỗ trợ"
+                    className="p-1 text-ink hover:text-[#A1373B] rounded-lg hover:bg-ink/10"
+                  >
+                    <X weight="bold" className="w-4 h-4" />
+                  </button>
                 </div>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-1 text-navy hover:text-maroon rounded-lg hover:bg-navy/10"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
 
-              {/* Action Links */}
-              <div className="space-y-2">
-                <a
-                  href="https://www.facebook.com/messages/t/115777478290228"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 p-2.5 bg-white rounded-2xl border-2 border-navy hover:bg-[#FFF2D5] transition-all group shadow-[0_2px_0_#2D2A4A] active:translate-y-0.5"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0">
-                    <MessageCircle className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-black text-navy group-hover:text-maroon flex items-center gap-1">
-                      <span>Chat Messenger</span>
-                      <ExternalLink className="w-3 h-3 text-muted" />
+                <div className="space-y-2">
+                  <a
+                    href="https://www.facebook.com/messages/t/115777478290228"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-tactile flex items-center gap-3 p-2.5 bg-paper-card rounded-xl border border-ink/20 hover:border-ink hover:bg-[#FDF4E3] group"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-white border border-ink/10 flex items-center justify-center shrink-0">
+                      <BrandIcon name="messenger" className="w-5 h-5" />
                     </div>
-                    <p className="text-[10px] text-muted truncate">
-                      Tư vấn & nhận đơn ngay
-                    </p>
-                  </div>
-                </a>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-bold text-ink group-hover:text-[#A1373B] flex items-center gap-1">
+                        <span>Chat Messenger</span>
+                        <ArrowUpRight weight="bold" className="w-3 h-3 text-muted" />
+                      </div>
+                      <p className="text-[11px] text-muted truncate">
+                        Tư vấn & nhận đơn ngay
+                      </p>
+                    </div>
+                  </a>
 
-                <a
-                  href="https://zalo.me/0941668405"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 p-2.5 bg-white rounded-2xl border-2 border-navy hover:bg-[#FFF2D5] transition-all group shadow-[0_2px_0_#2D2A4A] active:translate-y-0.5"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-[#0068FF] text-white flex items-center justify-center shrink-0 font-bold text-xs">
-                    Zalo
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-black text-navy group-hover:text-maroon flex items-center gap-1">
-                      <span>Nhắn qua Zalo</span>
-                      <ExternalLink className="w-3 h-3 text-muted" />
+                  <a
+                    href="https://zalo.me/0941668405"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-tactile flex items-center gap-3 p-2.5 bg-paper-card rounded-xl border border-ink/20 hover:border-ink hover:bg-[#FDF4E3] group"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-white border border-ink/10 flex items-center justify-center shrink-0">
+                      <BrandIcon name="zalo" className="w-5 h-5" />
                     </div>
-                    <p className="text-[10px] text-muted font-mono">
-                      0941 668 405
-                    </p>
-                  </div>
-                </a>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-bold text-ink group-hover:text-[#A1373B] flex items-center gap-1">
+                        <span>Nhắn qua Zalo</span>
+                        <ArrowUpRight weight="bold" className="w-3 h-3 text-muted" />
+                      </div>
+                      <p className="text-[11px] text-muted font-mono">
+                        0941 668 405
+                      </p>
+                    </div>
+                  </a>
 
-                <a
-                  href="tel:0941668405"
-                  className="flex items-center gap-3 p-2.5 bg-white rounded-2xl border-2 border-navy hover:bg-[#FFF2D5] transition-all group shadow-[0_2px_0_#2D2A4A] active:translate-y-0.5"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-maroon text-white flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-black text-navy group-hover:text-maroon">
-                      Hotline Đà Lạt
+                  <a
+                    href="tel:0941668405"
+                    className="btn-tactile flex items-center gap-3 p-2.5 bg-paper-card rounded-xl border border-ink/20 hover:border-ink hover:bg-[#FDF4E3] group"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-[#A1373B] text-white flex items-center justify-center shrink-0">
+                      <PhoneCall weight="duotone" className="w-5 h-5" />
                     </div>
-                    <p className="text-[10px] text-muted font-mono">
-                      0941 668 405 (Bấm gọi)
-                    </p>
-                  </div>
-                </a>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-bold text-ink group-hover:text-[#A1373B]">
+                        Hotline Đà Lạt
+                      </div>
+                      <p className="text-[11px] text-muted font-mono">
+                        0941 668 405 (Bấm gọi)
+                      </p>
+                    </div>
+                  </a>
 
-                <a
-                  href="/hours"
-                  className="flex items-center gap-3 p-2.5 bg-white rounded-2xl border-2 border-navy hover:bg-[#FFF2D5] transition-all group shadow-[0_2px_0_#2D2A4A] active:translate-y-0.5"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-teal text-white flex items-center justify-center shrink-0">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-black text-navy group-hover:text-maroon">
-                      3 Chi Nhánh Đà Lạt
+                  <Link
+                    href="/hours"
+                    onClick={() => setIsOpen(false)}
+                    className="btn-tactile flex items-center gap-3 p-2.5 bg-paper-card rounded-xl border border-ink/20 hover:border-ink hover:bg-[#FDF4E3] group"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-[#2C6779] text-white flex items-center justify-center shrink-0">
+                      <MapPin weight="duotone" className="w-5 h-5" />
                     </div>
-                    <p className="text-[10px] text-muted truncate">
-                      Mở cửa: 19:00 - 24:00
-                    </p>
-                  </div>
-                </a>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-bold text-ink group-hover:text-[#A1373B]">
+                        3 Chi Nhánh Đà Lạt
+                      </div>
+                      <p className="text-[11px] text-muted truncate">
+                        Mở cửa: 19:00 – 24:00
+                      </p>
+                    </div>
+                  </Link>
+                </div>
               </div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
 
-      {/* Main Floating Trigger Button */}
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+      <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex items-center gap-2.5 px-4 py-3 bg-maroon hover:bg-maroon-dark text-white rounded-full border-3 border-navy shadow-[0_6px_0_#2D2A4A] active:translate-y-1 active:shadow-[0_2px_0_#2D2A4A] transition-all"
+        className="btn-tactile relative flex items-center gap-2.5 px-4 py-3 bg-[#A1373B] hover:bg-[#7E2930] text-white rounded-full border-2 border-ink shadow-[0_4px_0_#181C1F]"
         aria-label="Hỗ trợ & Liên hệ Trạm"
       >
-        <span className="relative flex h-3 w-3">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-mustard opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-3 w-3 bg-mustard"></span>
-        </span>
-        <MessageCircle className="w-5 h-5 text-white" />
-        <span className="font-serif font-black text-xs uppercase tracking-wider hidden sm:inline">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#EC9D38]" aria-hidden="true" />
+        {isOpen ? (
+          <X weight="bold" className="w-5 h-5 text-white" />
+        ) : (
+          <ChatsCircle weight="duotone" className="w-5 h-5 text-white" />
+        )}
+        <span className="font-serif font-semibold text-xs uppercase tracking-wider hidden sm:inline">
           Liên hệ Trạm
         </span>
-      </motion.button>
+      </button>
     </div>
   );
 }

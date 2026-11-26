@@ -3,19 +3,19 @@
 import React, { useState, useRef } from "react";
 import {
   Plus,
-  Trash2,
-  Edit2,
+  Trash,
+  PencilSimple,
   Check,
   X,
-  Search,
-  Sparkles,
-  Upload,
+  MagnifyingGlass,
+  UploadSimple,
   Image as ImageIcon,
-  Loader2,
-  Link as LinkIcon,
-  AlertCircle,
-} from "lucide-react";
+  SpinnerGap,
+  LinkSimple,
+  WarningCircle,
+} from "@phosphor-icons/react/dist/ssr";
 import { formatVND } from "@/lib/utils";
+import TramRibbon from "@/components/TramRibbon";
 
 interface ProductItem {
   id: string;
@@ -37,17 +37,15 @@ interface CategoryItem {
 
 export default function AdminProductsClient({
   initialProducts,
-  categories,
 }: {
   initialProducts: ProductItem[];
-  categories: CategoryItem[];
+  categories?: CategoryItem[];
 }) {
   const [products, setProducts] = useState<ProductItem[]>(initialProducts);
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
 
-  // Form states
   const [formName, setFormName] = useState("");
   const [formCategory, setFormCategory] = useState("Trạm Chanh");
   const [formSubCategory, setFormSubCategory] = useState("");
@@ -58,7 +56,6 @@ export default function AdminProductsClient({
   const [formIsFeatured, setFormIsFeatured] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Direct upload states
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -98,7 +95,6 @@ export default function AdminProductsClient({
     setModalOpen(true);
   };
 
-  // Direct file upload handler
   const handleUploadFile = async (file: File) => {
     if (!file) return;
 
@@ -188,7 +184,6 @@ export default function AdminProductsClient({
       };
 
       if (editingProduct) {
-        // PATCH
         const res = await fetch(`/api/products/${editingProduct.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -202,7 +197,6 @@ export default function AdminProductsClient({
           setModalOpen(false);
         }
       } else {
-        // POST
         const res = await fetch("/api/products", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -262,44 +256,42 @@ export default function AdminProductsClient({
 
   return (
     <div className="space-y-6">
-      
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-black uppercase text-maroon tracking-wider">
+          <span className="text-xs font-bold uppercase text-[#A1373B] tracking-wider">
             Quản Lý Thực Đơn
           </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-black text-navy">
+          <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
             Danh Sách Món Ăn & Thức Uống ({products.length})
           </h1>
         </div>
 
         <button
+          type="button"
           onClick={openAddModal}
-          className="px-4 py-2.5 bg-maroon hover:bg-maroon-dark text-white rounded-xl text-xs font-black uppercase tracking-wider border border-navy shadow-[0_3px_0_#2D2A4A] flex items-center gap-1.5 transition-all active:translate-y-0.5"
+          className="btn-tactile px-4 py-2.5 bg-[#A1373B] hover:bg-[#7E2930] text-white rounded-xl text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center gap-1.5"
         >
-          <Plus className="w-4 h-4" />
+          <Plus weight="bold" className="w-4 h-4" />
           <span>Thêm Món Mới</span>
         </button>
       </div>
 
-      {/* Search Input */}
       <div className="relative max-w-md">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Tìm kiếm món trong kho..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-navy bg-white text-sm font-semibold text-navy focus:outline-none"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-ink bg-paper-card text-sm font-semibold text-ink focus:outline-none"
         />
-        <Search className="w-4 h-4 text-navy/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <MagnifyingGlass weight="bold" className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
       </div>
 
-      {/* Products Table */}
-      <div className="bg-white rounded-3xl border-2 border-navy shadow-[0_6px_20px_rgba(45,42,74,0.06)] overflow-hidden">
+      <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram-card overflow-hidden">
+        <TramRibbon height="h-1" />
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-navy">
-            <thead className="bg-[#FFF2D5] border-b-2 border-navy text-xs font-black uppercase text-navy">
+          <table className="w-full text-left text-sm text-ink">
+            <thead className="bg-[#FDF4E3] border-b border-ink/20 text-xs font-bold uppercase text-ink">
               <tr>
                 <th className="py-3.5 px-4">Ảnh</th>
                 <th className="py-3.5 px-4">Tên Món</th>
@@ -310,21 +302,21 @@ export default function AdminProductsClient({
                 <th className="py-3.5 px-4 text-right">Thao Tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-navy/10 font-medium">
+            <tbody className="divide-y divide-ink/10 font-medium">
               {filtered.map((product) => (
-                <tr key={product.id} className="hover:bg-[#F6EFDF]/30 transition-colors">
+                <tr key={product.id} className="hover:bg-paper/60 transition-colors">
                   <td className="py-3 px-4">
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="w-12 h-12 rounded-xl object-cover border border-navy/20 bg-paper"
+                      className="w-12 h-12 rounded-xl object-cover border border-ink/20 bg-paper"
                     />
                   </td>
                   <td className="py-3 px-4">
-                    <div className="font-bold text-navy flex items-center gap-1.5">
+                    <div className="font-bold text-ink flex items-center gap-1.5">
                       {product.name}
                       {product.isFeatured && (
-                        <span className="text-[10px] bg-maroon text-white font-black px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] bg-[#A1373B] text-white font-bold px-1.5 py-0.5 rounded">
                           HOT
                         </span>
                       )}
@@ -333,10 +325,10 @@ export default function AdminProductsClient({
                   <td className="py-3 px-4 text-xs font-bold text-muted">
                     {product.categoryName}
                   </td>
-                  <td className="py-3 px-4 text-xs font-semibold text-teal">
+                  <td className="py-3 px-4 text-xs font-semibold text-[#2C6779]">
                     {product.subCategory || "—"}
                   </td>
-                  <td className="py-3 px-4 font-black">
+                  <td className="py-3 px-4 font-bold">
                     {formatVND(product.price)}
                     {product.multiPrice && (
                       <span className="text-[10px] text-muted block font-normal">
@@ -346,11 +338,12 @@ export default function AdminProductsClient({
                   </td>
                   <td className="py-3 px-4">
                     <button
+                      type="button"
                       onClick={() => handleToggleAvailable(product.id, product.isAvailable)}
                       className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
                         product.isAvailable
-                          ? "bg-green-100 text-green-800 border-green-300"
-                          : "bg-red-100 text-red-800 border-red-300"
+                          ? "bg-[#E7F5EC] text-[#1B5E3A] border-[#2D8A56]/40"
+                          : "bg-[#FAECEC] text-[#7E2930] border-[#A1373B]/40"
                       }`}
                     >
                       {product.isAvailable ? "Còn hàng" : "Hết hàng"}
@@ -359,18 +352,22 @@ export default function AdminProductsClient({
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
+                        type="button"
                         onClick={() => openEditModal(product)}
-                        className="p-1.5 text-navy hover:text-maroon border border-navy/30 rounded-lg hover:bg-navy/5"
+                        className="p-1.5 text-ink hover:text-[#A1373B] border border-ink/25 rounded-lg hover:bg-ink/5"
                         title="Sửa món"
+                        aria-label="Sửa món"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <PencilSimple weight="duotone" className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleDeleteProduct(product.id, product.name)}
-                        className="p-1.5 text-muted hover:text-red-600 border border-navy/30 rounded-lg hover:bg-red-50"
+                        className="p-1.5 text-muted hover:text-[#A1373B] border border-ink/25 rounded-lg hover:bg-[#FAECEC]"
                         title="Xóa món"
+                        aria-label="Xóa món"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash weight="duotone" className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </td>
@@ -385,263 +382,253 @@ export default function AdminProductsClient({
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-ink/55"
             onClick={() => setModalOpen(false)}
           />
 
-          <div className="relative w-full max-w-lg bg-[#FFFDF7] rounded-3xl border-3 border-navy shadow-2xl p-6 z-10 max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-navy/10 mb-4">
-              <h2 className="font-serif text-xl font-black text-navy uppercase">
-                {editingProduct ? "Chỉnh Sửa Món Ăn" : "Thêm Món Mới"}
-              </h2>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="p-1 text-navy hover:text-maroon rounded-lg hover:bg-navy/10"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProduct} className="space-y-4">
-              
-              {/* IMAGE UPLOAD SECTION */}
-              <div className="space-y-2">
-                <label className="block text-xs font-black uppercase text-navy">
-                  Hình ảnh món ăn <span className="text-red-500">*</span>
-                </label>
-
-                {/* Hidden input file */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  className="hidden"
-                  onChange={handleFileChange}
-                />
-
-                {/* Upload Card / Dropzone */}
-                <div
-                  onDrop={handleDrop}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-4 transition-all flex flex-col sm:flex-row items-center gap-4 ${
-                    isDragging
-                      ? "border-maroon bg-maroon/5 scale-[1.01]"
-                      : "border-navy/30 bg-[#F6EFDF]/50 hover:bg-[#F6EFDF] hover:border-navy"
-                  }`}
-                >
-                  {/* Image Preview Thumbnail */}
-                  <div className="relative w-24 h-24 rounded-2xl overflow-hidden border-2 border-navy bg-white shrink-0 shadow-sm flex items-center justify-center">
-                    {formImage ? (
-                      <img
-                        src={formImage}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <ImageIcon className="w-8 h-8 text-navy/30" />
-                    )}
-
-                    {isUploading && (
-                      <div className="absolute inset-0 bg-navy/70 flex flex-col items-center justify-center text-white p-1 text-center">
-                        <Loader2 className="w-6 h-6 animate-spin text-mustard" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Upload button & guide */}
-                  <div className="flex-1 text-center sm:text-left space-y-1.5">
-                    <button
-                      type="button"
-                      disabled={isUploading}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 bg-navy hover:bg-navy-dark text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-sm transition-all pointer-events-none"
-                    >
-                      {isUploading ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin text-mustard" />
-                          <span>Đang tải ảnh lên...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="w-4 h-4 text-mustard" />
-                          <span>Tải ảnh từ máy / điện thoại</span>
-                        </>
-                      )}
-                    </button>
-                    <p className="text-[11px] text-muted font-medium">
-                      Bấm vào để chọn ảnh hoặc kéo thả ảnh vào đây (Hỗ trợ JPG, PNG, WEBP tối đa 10MB).
-                    </p>
-                  </div>
-                </div>
-
-                {/* Upload Status / Error feedback */}
-                {uploadSuccess && (
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-green-700 bg-green-50 p-2 rounded-xl border border-green-200">
-                    <Check className="w-4 h-4 text-green-600" />
-                    <span>Tải ảnh lên thành công và đã tự động lưu vào hệ thống!</span>
-                  </div>
-                )}
-
-                {uploadError && (
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-red-700 bg-red-50 p-2 rounded-xl border border-red-200">
-                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-                    <span>{uploadError}</span>
-                  </div>
-                )}
-
-                {/* Optional toggle to view or manually enter URL */}
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowManualUrl(!showManualUrl)}
-                    className="text-[11px] font-bold text-teal hover:underline flex items-center gap-1"
-                  >
-                    <LinkIcon className="w-3 h-3" />
-                    <span>{showManualUrl ? "Ẩn đường dẫn ảnh" : "Hoặc xem / dán link ảnh thủ công"}</span>
-                  </button>
-
-                  {showManualUrl && (
-                    <div className="mt-2">
-                      <input
-                        type="text"
-                        value={formImage}
-                        onChange={(e) => setFormImage(e.target.value)}
-                        placeholder="/images/products/ten-mon.png hoặc https://..."
-                        className="w-full px-3 py-2 rounded-xl border border-navy/30 bg-white text-xs font-mono text-navy"
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* PRODUCT NAME */}
-              <div>
-                <label className="block text-xs font-black uppercase text-navy mb-1">
-                  Tên món ăn / thức uống <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formName}
-                  onChange={(e) => setFormName(e.target.value)}
-                  placeholder="Ví dụ: Trà Olong - Bưởi đỏ"
-                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-navy bg-white text-sm font-semibold text-navy focus:outline-none focus:border-maroon"
-                />
-              </div>
-
-              {/* CATEGORY & SUBCATEGORY */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-black uppercase text-navy mb-1">
-                    Trạm / Danh Mục
-                  </label>
-                  <select
-                    value={formCategory}
-                    onChange={(e) => setFormCategory(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border-2 border-navy bg-white text-xs font-bold text-navy"
-                  >
-                    <option value="Trạm Chanh">Trạm Chanh</option>
-                    <option value="Trạm Sữa">Trạm Sữa</option>
-                    <option value="Trạm Bánh">Trạm Bánh</option>
-                    <option value="Trạm Chanh, Trạm Sữa">Trạm Chanh, Trạm Sữa</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-black uppercase text-navy mb-1">
-                    Nhóm phụ (SubCategory)
-                  </label>
-                  <input
-                    type="text"
-                    value={formSubCategory}
-                    onChange={(e) => setFormSubCategory(e.target.value)}
-                    placeholder="Ví dụ: Trà Trái Cây"
-                    className="w-full px-3 py-2.5 rounded-xl border-2 border-navy bg-white text-xs font-semibold text-navy"
-                  />
-                </div>
-              </div>
-
-              {/* PRICE & DISPLAY MULTIPRICE */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-black uppercase text-navy mb-1">
-                    Giá bán (VND) <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    step={1000}
-                    value={formPrice}
-                    onChange={(e) => setFormPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 rounded-xl border-2 border-navy bg-white text-sm font-bold text-navy"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-black uppercase text-navy mb-1">
-                    Khoảng giá (tuỳ chọn)
-                  </label>
-                  <input
-                    type="text"
-                    value={formMultiPrice}
-                    onChange={(e) => setFormMultiPrice(e.target.value)}
-                    placeholder="Ví dụ: 20k - 30k"
-                    className="w-full px-3 py-2.5 rounded-xl border-2 border-navy bg-white text-xs font-semibold text-navy"
-                  />
-                </div>
-              </div>
-
-              {/* DESCRIPTION */}
-              <div>
-                <label className="block text-xs font-black uppercase text-navy mb-1">
-                  Mô tả món
-                </label>
-                <textarea
-                  rows={2}
-                  value={formDescription}
-                  onChange={(e) => setFormDescription(e.target.value)}
-                  placeholder="Thành phần, vị ngon, đặc điểm tươi sạch..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-navy bg-white text-xs resize-none text-navy"
-                />
-              </div>
-
-              {/* FEATURED CHECKBOX */}
-              <div className="flex items-center gap-2 pt-1 bg-[#FFF2D5]/70 p-3 rounded-xl border border-navy/15">
-                <input
-                  type="checkbox"
-                  id="featuredCheck"
-                  checked={formIsFeatured}
-                  onChange={(e) => setFormIsFeatured(e.target.checked)}
-                  className="w-4 h-4 rounded text-maroon accent-maroon"
-                />
-                <label htmlFor="featuredCheck" className="text-xs font-bold text-navy cursor-pointer">
-                  Đánh dấu là món NỔI BẬT (Hiển thị ngoài Trang Chủ & mục Bán Chạy)
-                </label>
-              </div>
-
-              {/* ACTION BUTTONS */}
-              <div className="pt-3 flex gap-3">
+          <div className="relative w-full max-w-lg bg-paper-card rounded-3xl border-2 border-ink shadow-2xl overflow-hidden z-10 max-h-[92vh] overflow-y-auto">
+            <TramRibbon height="h-1" />
+            <div className="p-6">
+              <div className="flex items-center justify-between pb-3 border-b border-ink/15 mb-4">
+                <h2 className="font-serif text-xl font-semibold text-ink uppercase">
+                  {editingProduct ? "Chỉnh Sửa Món Ăn" : "Thêm Món Mới"}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="flex-1 py-3 text-xs font-bold text-navy border-2 border-navy rounded-xl hover:bg-navy/5"
+                  aria-label="Đóng"
+                  className="p-1 text-ink hover:text-[#A1373B] rounded-lg hover:bg-ink/10"
                 >
-                  Hủy Bỏ
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting || isUploading}
-                  className="flex-1 py-3 bg-maroon hover:bg-maroon-dark text-white text-xs font-black uppercase tracking-wider rounded-xl border-2 border-navy shadow-[0_3px_0_#2D2A4A] active:translate-y-0.5 disabled:opacity-50"
-                >
-                  {isSubmitting ? "Đang lưu..." : "Lưu Sản Phẩm"}
+                  <X weight="bold" className="w-5 h-5" />
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSaveProduct} className="space-y-4">
+                <div className="space-y-2">
+                  <label className="block text-xs font-bold uppercase text-ink">
+                    Hình ảnh món ăn <span className="text-[#A1373B]">*</span>
+                  </label>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+
+                  <div
+                    onDrop={handleDrop}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-4 transition-all flex flex-col sm:flex-row items-center gap-4 ${
+                      isDragging
+                        ? "border-[#A1373B] bg-[#FAECEC]"
+                        : "border-ink/30 bg-paper hover:border-ink"
+                    }`}
+                  >
+                    <div className="relative w-24 h-24 rounded-2xl overflow-hidden border-2 border-ink bg-white shrink-0 shadow-xs flex items-center justify-center">
+                      {formImage ? (
+                        <img
+                          src={formImage}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <ImageIcon weight="duotone" className="w-8 h-8 text-ink/30" />
+                      )}
+
+                      {isUploading && (
+                        <div className="absolute inset-0 bg-ink/70 flex flex-col items-center justify-center text-white p-1 text-center">
+                          <SpinnerGap weight="bold" className="w-6 h-6 animate-spin text-[#EC9D38]" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 text-center sm:text-left space-y-1.5">
+                      <button
+                        type="button"
+                        disabled={isUploading}
+                        className="inline-flex items-center gap-2 px-3.5 py-2 bg-ink text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs pointer-events-none"
+                      >
+                        {isUploading ? (
+                          <>
+                            <SpinnerGap weight="bold" className="w-4 h-4 animate-spin text-[#EC9D38]" />
+                            <span>Đang tải ảnh lên...</span>
+                          </>
+                        ) : (
+                          <>
+                            <UploadSimple weight="duotone" className="w-4 h-4 text-[#EC9D38]" />
+                            <span>Tải ảnh từ máy / điện thoại</span>
+                          </>
+                        )}
+                      </button>
+                      <p className="text-[11px] text-muted font-medium">
+                        Bấm vào để chọn ảnh hoặc kéo thả ảnh vào đây (Hỗ trợ JPG, PNG, WEBP tối đa 10MB).
+                      </p>
+                    </div>
+                  </div>
+
+                  {uploadSuccess && (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#1B5E3A] bg-[#E7F5EC] p-2 rounded-xl border border-[#2D8A56]/30">
+                      <Check weight="bold" className="w-4 h-4" />
+                      <span>Tải ảnh lên thành công và đã tự động lưu vào hệ thống!</span>
+                    </div>
+                  )}
+
+                  {uploadError && (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#7E2930] bg-[#FAECEC] p-2 rounded-xl border border-[#A1373B]/40">
+                      <WarningCircle weight="duotone" className="w-4 h-4 shrink-0" />
+                      <span>{uploadError}</span>
+                    </div>
+                  )}
+
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowManualUrl(!showManualUrl)}
+                      className="text-[11px] font-bold text-[#2C6779] hover:underline flex items-center gap-1"
+                    >
+                      <LinkSimple weight="bold" className="w-3 h-3" />
+                      <span>{showManualUrl ? "Ẩn đường dẫn ảnh" : "Hoặc xem / dán link ảnh thủ công"}</span>
+                    </button>
+
+                    {showManualUrl && (
+                      <div className="mt-2">
+                        <input
+                          type="text"
+                          value={formImage}
+                          onChange={(e) => setFormImage(e.target.value)}
+                          placeholder="/images/products/ten-mon.png hoặc https://..."
+                          className="w-full px-3 py-2 rounded-xl border border-ink/30 bg-white text-xs font-mono text-ink"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-ink mb-1">
+                    Tên món ăn / thức uống <span className="text-[#A1373B]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formName}
+                    onChange={(e) => setFormName(e.target.value)}
+                    placeholder="Ví dụ: Trà Olong - Bưởi đỏ"
+                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-semibold text-ink focus:outline-none focus:border-[#A1373B]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-ink mb-1">
+                      Trạm / Danh Mục
+                    </label>
+                    <select
+                      value={formCategory}
+                      onChange={(e) => setFormCategory(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-white text-xs font-bold text-ink"
+                    >
+                      <option value="Trạm Chanh">Trạm Chanh</option>
+                      <option value="Trạm Sữa">Trạm Sữa</option>
+                      <option value="Trạm Bánh">Trạm Bánh</option>
+                      <option value="Trạm Chanh, Trạm Sữa">Trạm Chanh, Trạm Sữa</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-ink mb-1">
+                      Nhóm phụ (SubCategory)
+                    </label>
+                    <input
+                      type="text"
+                      value={formSubCategory}
+                      onChange={(e) => setFormSubCategory(e.target.value)}
+                      placeholder="Ví dụ: Trà Trái Cây"
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-white text-xs font-semibold text-ink"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-ink mb-1">
+                      Giá bán (VND) <span className="text-[#A1373B]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      step={1000}
+                      value={formPrice}
+                      onChange={(e) => setFormPrice(Number(e.target.value))}
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-bold text-ink"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-ink mb-1">
+                      Khoảng giá (tuỳ chọn)
+                    </label>
+                    <input
+                      type="text"
+                      value={formMultiPrice}
+                      onChange={(e) => setFormMultiPrice(e.target.value)}
+                      placeholder="Ví dụ: 20k - 30k"
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-white text-xs font-semibold text-ink"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-ink mb-1">
+                    Mô tả món
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={formDescription}
+                    onChange={(e) => setFormDescription(e.target.value)}
+                    placeholder="Thành phần, vị ngon, đặc điểm tươi sạch..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-ink bg-white text-xs resize-none text-ink"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 pt-1 bg-[#FDF4E3] p-3 rounded-xl border border-ink/15">
+                  <input
+                    type="checkbox"
+                    id="featuredCheck"
+                    checked={formIsFeatured}
+                    onChange={(e) => setFormIsFeatured(e.target.checked)}
+                    className="w-4 h-4 rounded accent-[#A1373B]"
+                  />
+                  <label htmlFor="featuredCheck" className="text-xs font-bold text-ink cursor-pointer">
+                    Đánh dấu là món NỔI BẬT (Hiển thị ngoài Trang Chủ & mục Bán Chạy)
+                  </label>
+                </div>
+
+                <div className="pt-3 flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="flex-1 py-3 text-xs font-bold text-ink border-2 border-ink rounded-xl hover:bg-ink/5"
+                  >
+                    Hủy Bỏ
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || isUploading}
+                    className="btn-tactile flex-1 py-3 bg-[#A1373B] hover:bg-[#7E2930] text-white text-xs font-bold uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] disabled:opacity-50"
+                  >
+                    {isSubmitting ? "Đang lưu..." : "Lưu Sản Phẩm"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }

@@ -4,15 +4,15 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  ClipboardList,
+  SquaresFour,
+  ClipboardText,
   Coffee,
   ArrowLeft,
-  Menu,
+  List,
   X,
-  LogOut,
-  ShieldCheck,
-} from "lucide-react";
+  SignOut,
+} from "@phosphor-icons/react/dist/ssr";
+import TramRibbon from "@/components/TramRibbon";
 
 export default function AdminLayout({
   children,
@@ -23,14 +23,13 @@ export default function AdminLayout({
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // If on login page, render clean layout without sidebar
   if (pathname === "/admin/login") {
     return <>{children}</>;
   }
 
   const navItems = [
-    { label: "Tổng Quan", href: "/admin", icon: LayoutDashboard },
-    { label: "Quản Lý Đơn Hàng", href: "/admin/orders", icon: ClipboardList },
+    { label: "Tổng Quan", href: "/admin", icon: SquaresFour },
+    { label: "Quản Lý Đơn Hàng", href: "/admin/orders", icon: ClipboardText },
     { label: "Quản Lý Món Ăn", href: "/admin/products", icon: Coffee },
   ];
 
@@ -50,54 +49,61 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#F0EAE1] flex flex-col md:flex-row">
-      
+    <div className="min-h-screen bg-paper flex flex-col md:flex-row">
       {/* Mobile Topbar */}
-      <div className="md:hidden bg-navy text-white px-4 py-3 flex items-center justify-between border-b-2 border-navy">
+      <div className="md:hidden bg-ink text-white px-4 py-3 flex items-center justify-between border-b-2 border-ink">
         <div className="flex items-center gap-2.5">
           <img src="/logo.jpg" alt="Trạm" className="w-8 h-8 rounded-lg object-cover" />
-          <span className="font-serif font-black text-mustard tracking-wide text-lg">TRẠM ADMIN</span>
+          <span className="font-serif font-semibold text-[#EC9D38] tracking-wide text-lg">
+            TRẠM ADMIN
+          </span>
         </div>
         <button
+          type="button"
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-1.5 text-white hover:text-mustard"
+          aria-label={sidebarOpen ? "Đóng menu quản trị" : "Mở menu quản trị"}
+          className="p-1.5 text-white hover:text-[#EC9D38]"
         >
-          {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {sidebarOpen ? (
+            <X weight="bold" className="w-6 h-6" />
+          ) : (
+            <List weight="bold" className="w-6 h-6" />
+          )}
         </button>
       </div>
 
       {/* Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-navy text-white z-40 flex flex-col justify-between p-5 border-r-4 border-mustard transition-transform duration-200 ${
+        className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-ink text-white z-40 flex flex-col justify-between p-5 border-r-2 border-ink transition-transform duration-200 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
         <div className="space-y-6">
-          {/* Brand */}
-          <div className="flex items-center gap-3 pb-4 border-b border-white/10">
-            <img
-              src="/logo.jpg"
-              alt="Logo Trạm"
-              className="w-10 h-10 rounded-xl border border-mustard object-cover"
-            />
-            <div>
-              <div className="font-serif font-black text-mustard tracking-wide text-xl leading-none">
-                TRẠM CMS
-              </div>
-              <div className="text-[10px] text-white/60 font-semibold mt-1">
-                Hệ thống Quản trị & Bán hàng
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <img
+                src="/logo.jpg"
+                alt="Logo Trạm"
+                className="w-10 h-10 rounded-xl border border-[#EC9D38] object-cover"
+              />
+              <div>
+                <div className="font-serif font-semibold text-[#EC9D38] tracking-wide text-xl leading-none">
+                  TRẠM CMS
+                </div>
+                <div className="text-[10px] text-white/65 font-medium mt-1">
+                  Hệ thống Quản trị & Bán hàng
+                </div>
               </div>
             </div>
+            <TramRibbon height="h-1" />
           </div>
 
-          {/* Admin status pill */}
           <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-xl border border-white/10 text-xs">
-            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-white/90 font-bold">Admin: Đang trực tuyến</span>
+            <div className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="text-white/90 font-semibold">Admin: Đang trực tuyến</span>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="space-y-1.5">
+          <nav className="space-y-1.5" aria-label="Menu quản trị">
             {navItems.map((item) => {
               const active = isActive(item.href);
               const Icon = item.icon;
@@ -106,13 +112,13 @@ export default function AdminLayout({
                   key={item.href}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                  className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
                     active
-                      ? "bg-mustard text-navy shadow-md font-black"
+                      ? "bg-[#EC9D38] text-ink shadow-sm"
                       : "text-white/80 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon weight="duotone" className="w-4 h-4" />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -120,21 +126,21 @@ export default function AdminLayout({
           </nav>
         </div>
 
-        {/* Bottom Actions */}
         <div className="pt-4 border-t border-white/10 space-y-2">
           <Link
             href="/"
-            className="flex items-center gap-2 text-xs font-bold text-white/70 hover:text-mustard transition-colors py-2 px-3 rounded-lg hover:bg-white/5"
+            className="flex items-center gap-2 text-xs font-bold text-white/75 hover:text-[#EC9D38] transition-colors py-2 px-3 rounded-lg hover:bg-white/5"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft weight="bold" className="w-4 h-4" />
             <span>Về Trang Bán Hàng</span>
           </Link>
 
           <button
+            type="button"
             onClick={handleLogout}
             className="w-full flex items-center gap-2 text-xs font-bold text-red-300 hover:text-red-200 transition-colors py-2 px-3 rounded-lg hover:bg-red-500/10"
           >
-            <LogOut className="w-4 h-4" />
+            <SignOut weight="duotone" className="w-4 h-4" />
             <span>Đăng Xuất Admin</span>
           </button>
 
@@ -144,7 +150,6 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      {/* Main Content Area */}
       <main className="flex-1 p-4 sm:p-8 max-w-7xl overflow-x-hidden">
         {children}
       </main>

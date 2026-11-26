@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface ScrollRevealProps {
   children: React.ReactNode;
@@ -16,12 +16,18 @@ interface ScrollRevealProps {
 export default function ScrollReveal({
   children,
   delay = 0,
-  duration = 0.55,
+  duration = 0.5,
   direction = "up",
-  distance = 35,
+  distance = 24,
   className = "",
   scale = false,
 }: ScrollRevealProps) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
   const getInitialPosition = () => {
     switch (direction) {
       case "up":
@@ -42,7 +48,7 @@ export default function ScrollReveal({
       initial={{
         opacity: 0,
         ...getInitialPosition(),
-        scale: scale ? 0.96 : 1,
+        scale: scale ? 0.98 : 1,
       }}
       whileInView={{
         opacity: 1,
@@ -50,11 +56,11 @@ export default function ScrollReveal({
         y: 0,
         scale: 1,
       }}
-      viewport={{ once: true, amount: 0.15, margin: "0px 0px -50px 0px" }}
+      viewport={{ once: true, amount: 0.12, margin: "0px 0px -40px 0px" }}
       transition={{
         duration,
         delay,
-        ease: [0.22, 1, 0.36, 1], // Smooth cubic-bezier for natural feel
+        ease: [0.22, 1, 0.36, 1],
       }}
       className={className}
     >
