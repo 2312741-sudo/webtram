@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { generateOrderCode } from "@/lib/utils";
 import { formatTransferContent, getVietQRUrl } from "@/lib/vietqr";
 import { loadPaymentSettings } from "@/lib/paymentConfig";
+import { sendTelegramOrderNotification } from "@/lib/telegramNotifier";
 
 export async function GET(request: NextRequest) {
   try {
@@ -113,6 +114,18 @@ export async function POST(request: NextRequest) {
         paymentSettings,
       });
 
+      await sendTelegramOrderNotification({
+        orderCode: order.orderCode,
+        customerName: order.customerName,
+        phone: order.phone,
+        address: order.address,
+        note: order.note,
+        totalPrice: order.totalPrice,
+        paymentMethod: order.paymentMethod,
+        items: order.items,
+        createdAt: order.createdAt,
+      }).catch((err) => console.warn("Telegram notify error:", err));
+
       return NextResponse.json({
         success: true,
         data: {
@@ -123,12 +136,30 @@ export async function POST(request: NextRequest) {
       });
     } catch (dbError) {
       console.warn("Database order save failed, returning direct order response:", dbError);
+      const createdAt = new Date().toISOString();
       const vietQrUrl = getVietQRUrl({
         amount: totalPrice,
         orderCode,
         customerName: customerName.trim(),
         paymentSettings,
       });
+
+      await sendTelegramOrderNotification({
+        orderCode,
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        address: address ? address.trim() : null,
+        note: note ? note.trim() : null,
+        totalPrice,
+        paymentMethod,
+        items: items.map((item: any) => ({
+          name: String(item.name || "Món"),
+          price: Number(item.price) || 0,
+          quantity: Number(item.quantity) || 1,
+          subCategory: item.subCategory || null,
+        })),
+        createdAt,
+      }).catch((err) => console.warn("Telegram notify error:", err));
 
       return NextResponse.json({
         success: true,
@@ -146,7 +177,7 @@ export async function POST(request: NextRequest) {
           items,
           vietQrUrl,
           paymentInfo,
-          createdAt: new Date().toISOString(),
+          createdAt,
         },
       });
     }

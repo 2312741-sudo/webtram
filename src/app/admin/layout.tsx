@@ -9,6 +9,7 @@ import {
   Coffee,
   Robot,
   Bank,
+  BellRinging,
   ArrowLeft,
   List,
   X,
@@ -34,6 +35,7 @@ export default function AdminLayout({
     { label: "Quản Lý Đơn Hàng", href: "/admin/orders", icon: ClipboardText },
     { label: "Quản Lý Món Ăn", href: "/admin/products", icon: Coffee },
     { label: "Tài Khoản Thanh Toán", href: "/admin/payment", icon: Bank },
+    { label: "Báo Đơn Telegram", href: "/admin/notifications", icon: BellRinging },
     { label: "Huấn Luyện AI", href: "/admin/ai", icon: Robot },
   ];
 

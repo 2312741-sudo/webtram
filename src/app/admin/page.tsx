@@ -6,6 +6,7 @@ import {
   Clock,
   Coffee,
   Bank,
+  BellRinging,
   ArrowRight,
   TrendUp,
 } from "@phosphor-icons/react/dist/ssr";
@@ -116,6 +117,13 @@ export default async function AdminDashboardPage() {
           >
             <Bank weight="duotone" className="w-4 h-4 text-[#EC9D38]" />
             <span>TK Thanh Toán</span>
+          </Link>
+          <Link
+            href="/admin/notifications"
+            className="btn-tactile px-4 py-2.5 bg-paper-card hover:bg-white text-ink rounded-xl text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-[0_2px_0_#181C1F] flex items-center gap-1.5"
+          >
+            <BellRinging weight="duotone" className="w-4 h-4 text-[#2C6779]" />
+            <span>Báo Đơn Telegram</span>
           </Link>
         </div>
       </div>
