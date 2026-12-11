@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db, diagnoseDbError } from "@/lib/db";
 import {
   DEFAULT_PAYMENT_SETTINGS,
   sanitizePaymentSettings,
@@ -25,7 +25,7 @@ export async function loadPaymentSettings(): Promise<PaymentSettings> {
 
 export async function savePaymentSettings(
   settings: PaymentSettings
-): Promise<{ savedToDb: boolean }> {
+): Promise<{ savedToDb: boolean; dbError?: string }> {
   const clean = sanitizePaymentSettings(settings);
   try {
     await db.setting.upsert({
@@ -39,6 +39,6 @@ export async function savePaymentSettings(
     return { savedToDb: true };
   } catch (error) {
     console.warn("Could not save payment settings to DB:", error);
-    return { savedToDb: false };
+    return { savedToDb: false, dbError: diagnoseDbError(error) };
   }
 }

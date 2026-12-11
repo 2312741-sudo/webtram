@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { checkDatabaseHealth } from "@/lib/db";
 import {
   AVAILABLE_GEMINI_MODELS,
   AVAILABLE_GROQ_MODELS,
@@ -36,10 +38,11 @@ export async function GET(request: NextRequest) {
   if (unauthorized) return unauthorized;
 
   try {
-    const [config, groqKeyInfo, geminiKeyInfo] = await Promise.all([
+    const [config, groqKeyInfo, geminiKeyInfo, dbHealth] = await Promise.all([
       loadAiConfig(),
       getEffectiveGroqApiKey(),
       getEffectiveGeminiApiKey(),
+      checkDatabaseHealth(),
     ]);
 
     const activeKeyInfo = config.provider === "gemini" ? geminiKeyInfo : groqKeyInfo;
@@ -48,6 +51,7 @@ export async function GET(request: NextRequest) {
       success: true,
       data: {
         config,
+        dbHealth,
         groqKeySource: groqKeyInfo.source,
         groqMaskedKey: maskApiKey(groqKeyInfo.key),
         hasGroqKey: Boolean(groqKeyInfo.key),
@@ -103,31 +107,37 @@ export async function PUT(request: NextRequest) {
 
   try {
     const cleanConfig = sanitizeAiConfig(body.config);
-    const { savedToDb: configSaved } = await saveAiConfig(cleanConfig);
+    const saveCfgRes = await saveAiConfig(cleanConfig);
+    const configSaved = saveCfgRes.savedToDb;
 
     let keySaved = true;
+    let firstDbError: string | undefined = saveCfgRes.dbError;
 
     // Handle explicit Groq / Gemini overrides
     if (body.clearGroqApiKeyOverride === true) {
       const res = await saveGroqApiKeyOverride("");
       keySaved = keySaved && res.savedToDb;
+      firstDbError = firstDbError || res.dbError;
     } else if (
       typeof body.groqApiKeyOverride === "string" &&
       body.groqApiKeyOverride.trim()
     ) {
       const res = await saveGroqApiKeyOverride(body.groqApiKeyOverride.trim());
       keySaved = keySaved && res.savedToDb;
+      firstDbError = firstDbError || res.dbError;
     }
 
     if (body.clearGeminiApiKeyOverride === true) {
       const res = await saveGeminiApiKeyOverride("");
       keySaved = keySaved && res.savedToDb;
+      firstDbError = firstDbError || res.dbError;
     } else if (
       typeof body.geminiApiKeyOverride === "string" &&
       body.geminiApiKeyOverride.trim()
     ) {
       const res = await saveGeminiApiKeyOverride(body.geminiApiKeyOverride.trim());
       keySaved = keySaved && res.savedToDb;
+      firstDbError = firstDbError || res.dbError;
     }
 
     // Backward-compatible generic apiKeyOverride / clearApiKeyOverride
@@ -137,6 +147,7 @@ export async function PUT(request: NextRequest) {
           ? await saveGroqApiKeyOverride("")
           : await saveGeminiApiKeyOverride("");
       keySaved = keySaved && res.savedToDb;
+      firstDbError = firstDbError || res.dbError;
     } else if (
       typeof body.apiKeyOverride === "string" &&
       body.apiKeyOverride.trim()
@@ -151,12 +162,33 @@ export async function PUT(request: NextRequest) {
           ? await saveGroqApiKeyOverride(trimmedGenericKey)
           : await saveGeminiApiKeyOverride(trimmedGenericKey);
       keySaved = keySaved && res.savedToDb;
+      firstDbError = firstDbError || res.dbError;
+    }
+
+    if (!configSaved || !keySaved) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            firstDbError ||
+            "Không thể ghi cấu hình AI vào cơ sở dữ liệu. Vui lòng kiểm tra DATABASE_URL trên Vercel.",
+          data: { savedToDb: false },
+        },
+        { status: 500 }
+      );
+    }
+
+    try {
+      revalidatePath("/admin/ai");
+      revalidatePath("/api/chat");
+    } catch {
+      // Ignore revalidate failures outside Next runtime
     }
 
     const [groqKeyInfo, geminiKeyInfo, latestConfig] = await Promise.all([
       getEffectiveGroqApiKey(),
       getEffectiveGeminiApiKey(),
-      configSaved ? loadAiConfig() : Promise.resolve(cleanConfig),
+      loadAiConfig(),
     ]);
 
     const activeKeyInfo =
@@ -175,7 +207,7 @@ export async function PUT(request: NextRequest) {
         keySource: activeKeyInfo.source,
         maskedKey: maskApiKey(activeKeyInfo.key),
         hasKey: Boolean(activeKeyInfo.key),
-        savedToDb: configSaved && keySaved,
+        savedToDb: true,
       },
     });
   } catch (error) {

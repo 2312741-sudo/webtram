@@ -1,4 +1,5 @@
 import React from "react";
+import { checkDatabaseHealth } from "@/lib/db";
 import {
   getEffectiveGeminiApiKey,
   getEffectiveGroqApiKey,
@@ -10,15 +11,17 @@ import AdminAiClient from "./AdminAiClient";
 export const dynamic = "force-dynamic";
 
 export default async function AdminAiPage() {
-  const [initialConfig, groqKeyInfo, geminiKeyInfo] = await Promise.all([
+  const [initialConfig, groqKeyInfo, geminiKeyInfo, dbHealth] = await Promise.all([
     loadAiConfig(),
     getEffectiveGroqApiKey(),
     getEffectiveGeminiApiKey(),
+    checkDatabaseHealth(),
   ]);
 
   return (
     <AdminAiClient
       initialConfig={initialConfig}
+      dbHealth={dbHealth}
       groqMaskedKey={maskApiKey(groqKeyInfo.key)}
       groqKeySource={groqKeyInfo.source}
       hasGroqKey={Boolean(groqKeyInfo.key)}

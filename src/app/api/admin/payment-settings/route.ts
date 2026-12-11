@@ -96,12 +96,13 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const { savedToDb } = await savePaymentSettings(cleanSettings);
+    const { savedToDb, dbError } = await savePaymentSettings(cleanSettings);
     if (!savedToDb) {
       return NextResponse.json(
         {
           success: false,
           error:
+            dbError ||
             "Không thể ghi cấu hình thanh toán vào cơ sở dữ liệu. Vui lòng kiểm tra kết nối DB.",
         },
         { status: 500 }

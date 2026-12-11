@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db, diagnoseDbError } from "@/lib/db";
 
 export type AiProvider = "groq" | "gemini";
 
@@ -330,7 +330,7 @@ export async function loadAiConfig(): Promise<AiTrainingConfig> {
 
 export async function saveAiConfig(
   config: AiTrainingConfig
-): Promise<{ savedToDb: boolean }> {
+): Promise<{ savedToDb: boolean; dbError?: string }> {
   const clean = sanitizeAiConfig(config);
   try {
     await db.setting.upsert({
@@ -341,7 +341,7 @@ export async function saveAiConfig(
     return { savedToDb: true };
   } catch (error) {
     console.warn("Could not persist AI config to DB:", error);
-    return { savedToDb: false };
+    return { savedToDb: false, dbError: diagnoseDbError(error) };
   }
 }
 
@@ -369,7 +369,7 @@ export async function getEffectiveGeminiApiKey(): Promise<{
 
 export async function saveGeminiApiKeyOverride(
   key: string
-): Promise<{ savedToDb: boolean }> {
+): Promise<{ savedToDb: boolean; dbError?: string }> {
   const trimmed = key.trim();
   try {
     if (!trimmed) {
@@ -386,7 +386,7 @@ export async function saveGeminiApiKeyOverride(
     return { savedToDb: true };
   } catch (error) {
     console.warn("Could not update Gemini API key override in DB:", error);
-    return { savedToDb: false };
+    return { savedToDb: false, dbError: diagnoseDbError(error) };
   }
 }
 
@@ -414,7 +414,7 @@ export async function getEffectiveGroqApiKey(): Promise<{
 
 export async function saveGroqApiKeyOverride(
   key: string
-): Promise<{ savedToDb: boolean }> {
+): Promise<{ savedToDb: boolean; dbError?: string }> {
   const trimmed = key.trim();
   try {
     if (!trimmed) {
@@ -431,6 +431,6 @@ export async function saveGroqApiKeyOverride(
     return { savedToDb: true };
   } catch (error) {
     console.warn("Could not update Groq API key override in DB:", error);
-    return { savedToDb: false };
+    return { savedToDb: false, dbError: diagnoseDbError(error) };
   }
 }

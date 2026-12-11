@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   WarningCircle,
   ArrowLeft,
-  Key,
 } from "@phosphor-icons/react/dist/ssr";
 import TramRibbon from "@/components/TramRibbon";
 
@@ -20,7 +19,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/admin";
 
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -55,12 +54,6 @@ function LoginForm() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleAutoFill = () => {
-    setUsername("admin");
-    setPassword("tramdalat2026");
-    setError("");
   };
 
   return (
@@ -98,7 +91,7 @@ function LoginForm() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase text-ink mb-1.5">
               Tên tài khoản
@@ -106,6 +99,8 @@ function LoginForm() {
             <div className="relative">
               <input
                 type="text"
+                name="admin_username"
+                autoComplete="off"
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -123,10 +118,12 @@ function LoginForm() {
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
+                name="admin_password"
+                autoComplete="new-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Nhập mật khẩu (tramdalat2026)"
+                placeholder="Nhập mật khẩu"
                 className="w-full pl-10 pr-11 py-3 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-bold text-ink outline-none transition-colors"
               />
               <LockKey weight="duotone" className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -162,26 +159,6 @@ function LoginForm() {
             </button>
           </div>
         </form>
-
-        <div
-          onClick={handleAutoFill}
-          className="bg-[#FDF4E3] hover:bg-[#FCE8C2] cursor-pointer rounded-2xl border border-ink/25 p-3.5 text-xs text-ink space-y-1.5 transition-colors"
-          title="Bấm vào để tự động điền tài khoản & mật khẩu"
-        >
-          <div className="font-bold text-[#A1373B] flex items-center justify-between">
-            <span className="flex items-center gap-1.5 font-bold">
-              <Key weight="duotone" className="w-4 h-4 text-[#A1373B]" />
-              <span>Tài khoản đăng nhập mặc định:</span>
-            </span>
-            <span className="text-[10px] bg-[#A1373B] text-white font-bold px-2 py-0.5 rounded-md">
-              Bấm để tự điền
-            </span>
-          </div>
-          <div className="font-mono text-[11px] space-y-0.5 pt-0.5">
-            <div>• Tài khoản: <strong>admin</strong></div>
-            <div>• Mật khẩu: <strong>tramdalat2026</strong></div>
-          </div>
-        </div>
       </div>
     </div>
   );

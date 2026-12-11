@@ -40,6 +40,7 @@ import TramRibbon from "@/components/TramRibbon";
 
 interface AdminAiClientProps {
   initialConfig: AiTrainingConfig;
+  dbHealth?: { ok: boolean; error?: string };
   groqMaskedKey: string;
   groqKeySource: "db" | "env" | "none";
   hasGroqKey: boolean;
@@ -114,6 +115,7 @@ function formatAttemptStatus(attempt: ChatAttemptLog): {
 
 export default function AdminAiClient({
   initialConfig,
+  dbHealth,
   groqMaskedKey,
   groqKeySource,
   hasGroqKey,
@@ -300,18 +302,18 @@ export default function AdminAiClient({
       }
 
       applyKeyInfoFromResponse(data);
-      if (trimmedKey) {
+      if (trimmedKey && savedToDb) {
         setApiKeyInput("");
       }
 
       setSaveFeedback({
-        type: savedToDb ? "success" : "warning",
+        type: savedToDb ? "success" : "error",
         savedToDb,
         message: savedToDb
           ? `Đã lưu cấu hình Trợ lý AI (${
               activeProvider === "groq" ? "Groq 0đ" : "Gemini"
             }) vào cơ sở dữ liệu.`
-          : "Cấu hình hợp lệ nhưng DB chưa ghi được (đang dùng trạng thái tạm thời).",
+          : "Không thể ghi cấu hình vào cơ sở dữ liệu. Vui lòng kiểm tra DATABASE_URL trên Vercel.",
       });
     } catch {
       setSaveFeedback({
@@ -656,6 +658,18 @@ export default function AdminAiClient({
           </div>
         )}
       </div>
+
+      {dbHealth && !dbHealth.ok && (
+        <div className="p-4 rounded-2xl border-2 border-[#A1373B] bg-[#FAECEC] text-[#7E2930] text-xs sm:text-sm font-bold flex items-start gap-2.5 shadow-xs">
+          <WarningCircle weight="duotone" className="w-5 h-5 text-[#A1373B] shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div>Cảnh báo kết nối Cơ sở dữ liệu (DB chưa sẵn sàng để lưu):</div>
+            <p className="font-medium text-xs leading-relaxed">
+              {dbHealth.error || "Không thể kết nối cơ sở dữ liệu PostgreSQL."}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* 12-Column Responsive Studio Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
