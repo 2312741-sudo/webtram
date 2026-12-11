@@ -81,6 +81,24 @@ export async function POST(request: NextRequest) {
     };
 
     try {
+      const candidateIds = Array.from(
+        new Set(
+          items
+            .map((item: any) =>
+              typeof item?.id === "string" ? item.id.trim() : ""
+            )
+            .filter(Boolean)
+        )
+      );
+      const existingProducts =
+        candidateIds.length > 0
+          ? await db.product.findMany({
+              where: { id: { in: candidateIds } },
+              select: { id: true },
+            })
+          : [];
+      const validProductIds = new Set(existingProducts.map((p) => p.id));
+
       const order = await db.order.create({
         data: {
           orderCode,
@@ -94,7 +112,10 @@ export async function POST(request: NextRequest) {
           isPaid: false,
           items: {
             create: items.map((item: any) => ({
-              productId: item.id || null,
+              productId:
+                typeof item.id === "string" && validProductIds.has(item.id)
+                  ? item.id
+                  : null,
               name: item.name,
               price: Number(item.price),
               quantity: Number(item.quantity) || 1,

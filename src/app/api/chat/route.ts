@@ -140,7 +140,16 @@ export async function POST(request: NextRequest) {
   const cleanCartItems = Array.isArray(body.cartItems)
     ? body.cartItems
         .filter(
-          (item): item is { id?: string; name: string; price: number; quantity: number } =>
+          (
+            item
+          ): item is {
+            id?: string;
+            name: string;
+            price: number;
+            quantity: number;
+            image?: string;
+            subCategory?: string | null;
+          } =>
             Boolean(item) &&
             typeof item === "object" &&
             typeof (item as { name?: unknown }).name === "string" &&
@@ -152,6 +161,9 @@ export async function POST(request: NextRequest) {
           name: item.name.trim(),
           price: Number(item.price),
           quantity: Math.max(1, Math.min(99, Math.round(Number(item.quantity)))),
+          image: typeof item.image === "string" ? item.image : undefined,
+          subCategory:
+            typeof item.subCategory === "string" ? item.subCategory : null,
         }))
     : undefined;
 

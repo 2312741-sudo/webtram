@@ -22,6 +22,15 @@ interface CatalogProduct extends ChatProductSummary {
   unit: string;
 }
 
+export interface CartItemInput {
+  id?: string;
+  name: string;
+  price: number;
+  quantity: number;
+  image?: string;
+  subCategory?: string | null;
+}
+
 interface GeminiParsedPayload {
   reply?: unknown;
   recommendedProductIds?: unknown;
@@ -170,6 +179,63 @@ function mergeOrderItems(items: ChatOrderItemDraft[]): ChatOrderItemDraft[] {
   return Array.from(map.values());
 }
 
+function hydrateCartItems(
+  cartItems: CartItemInput[] | undefined,
+  catalog: CatalogProduct[]
+): ChatOrderItemDraft[] {
+  if (!cartItems || cartItems.length === 0) return [];
+  const mapped: ChatOrderItemDraft[] = [];
+  for (const c of cartItems) {
+    if (!c || !c.name) continue;
+    const safeQty = Math.max(
+      1,
+      Math.min(99, Math.round(Number(c.quantity) || 1))
+    );
+    const resolved =
+      (c.id ? resolveCatalogProduct(c.id, catalog) : null) ||
+      resolveCatalogProduct(c.name, catalog);
+
+    if (resolved) {
+      mapped.push(toOrderItemDraft(resolved, safeQty));
+    } else {
+      mapped.push({
+        productId: (c.id && String(c.id).trim()) || String(c.name).trim(),
+        name: String(c.name).trim(),
+        price: Math.max(0, Number(c.price) || 0),
+        quantity: safeQty,
+        image: c.image || "/images/products/trachanh.png",
+        subCategory: c.subCategory ?? null,
+      });
+    }
+  }
+  return mergeOrderItems(mapped);
+}
+
+function isPurePaymentFaqMessage(normText: string): boolean {
+  return (
+    /\b(thanh toan|vietqr|chuyen khoan|cod|tien mat|ngan hang|stk|so tai khoan)\b/.test(
+      normText
+    ) &&
+    /\b(bang cach nao|nhu the nao|nhung gi|hinh thuc nao|co ho tro|ngan hang nao|stk|so tai khoan|nao)\b/.test(
+      normText
+    ) &&
+    !/\b(gio hang|gio|thanh toan don|chot don|dat don|tinh tien)\b/.test(normText)
+  );
+}
+
+function isCartCheckoutMessage(normText: string): boolean {
+  if (isPurePaymentFaqMessage(normText)) return false;
+  return /\b(thanh toan|tinh tien|chot don|dat don|dat hang|giao don|giao hang|ship|gio hang|chot gio|len don|dat cac mon trong gio|tra tien)\b/.test(
+    normText
+  );
+}
+
+function isViewCartMessage(normText: string): boolean {
+  return /\b(gio hang|trong gio|gio cua minh|gio cua toi|xem gio|kiem tra gio)\b/.test(
+    normText
+  );
+}
+
 function buildSystemPrompt({
   config,
   catalog,
@@ -178,7 +244,7 @@ function buildSystemPrompt({
 }: {
   config: AiTrainingConfig;
   catalog: CatalogProduct[];
-  cartItems?: Array<{ id?: string; name: string; price: number; quantity: number }>;
+  cartItems?: CartItemInput[];
   paymentSettings: PaymentSettings;
 }): string {
   const qaText =
@@ -203,14 +269,19 @@ function buildSystemPrompt({
     })
     .join("\n");
 
+  const hydratedCart = hydrateCartItems(cartItems, catalog);
+  const cartTotalQty = hydratedCart.reduce((s, i) => s + i.quantity, 0);
+  const cartTotalVnd = hydratedCart.reduce((s, i) => s + i.price * i.quantity, 0);
+
   const cartText =
-    cartItems && cartItems.length > 0
-      ? cartItems
-          .map(
+    hydratedCart.length > 0
+      ? [
+          ...hydratedCart.map(
             (c) =>
-              `- ${c.id ? `id="${c.id}" | ` : ""}${c.name} x${c.quantity} (${c.price}đ)`
-          )
-          .join("\n")
+              `- productId="${c.productId}" | name="${c.name}" | quantity=${c.quantity} | unitPrice=${c.price}đ | subtotal=${c.price * c.quantity}đ`
+          ),
+          `=> Tổng giỏ hàng: ${cartTotalQty} phần = ${cartTotalVnd.toLocaleString("vi-VN")}đ`,
+        ].join("\n")
       : "(Giỏ hàng hiện đang trống)";
 
   const enabledMethods = [
@@ -271,7 +342,10 @@ Quy tắc điền từng trường:
      "paymentMethod": "VIETQR" hoặc "COD" (hoặc null nếu chưa chọn),
      "items": [{ "productId": "id-chinh-xac", "quantity": 1 }]
    }
-   Nếu khách thiếu số điện thoại hoặc địa chỉ giao hàng, vẫn tạo "orderDraft" với các món đã chọn và nhắc khéo khách bổ sung/xác nhận ngay trên phiếu đơn trong khung chat.`;
+   Nếu khách thiếu số điện thoại hoặc địa chỉ giao hàng, vẫn tạo "orderDraft" với các món đã chọn và nhắc khéo khách bổ sung/xác nhận ngay trên phiếu đơn trong khung chat.
+5. XỬ LÝ GIỎ HÀNG: Nếu GIỎ HÀNG HIỆN TẠI CỦA KHÁCH không trống và khách hỏi xem giỏ hàng, hỏi tổng tiền, hoặc yêu cầu thanh toán/chốt đơn/giao hàng từ giỏ ("thanh toán", "tính tiền", "đặt giỏ hàng", "chốt đơn"):
+   - PHẢI đọc chính xác TẤT CẢ món, số lượng và tổng tiền trong GIỎ HÀNG HIỆN TẠI CỦA KHÁCH (tuyệt đối không bỏ sót hay tự đổi món).
+   - PHẢI sao chép đầy đủ toàn bộ các món và đúng quantity từ GIỎ HÀNG HIỆN TẠI CỦA KHÁCH vào "orderDraft.items" để hiển thị phiếu thanh toán VietQR/COD ngay trong chat.`;
 }
 
 function buildModelChain(config: AiTrainingConfig, provider?: AiProvider): string[] {
@@ -333,7 +407,11 @@ function extractJsonText(rawText: string): string {
 
 function hydrateGeminiPayload(
   parsed: GeminiParsedPayload,
-  catalog: CatalogProduct[]
+  catalog: CatalogProduct[],
+  context?: {
+    cartItems?: CartItemInput[];
+    lastUserMsg?: string;
+  }
 ): Omit<ChatApiResponseData, "modelUsed" | "mode" | "attempts"> | null {
   if (!parsed || typeof parsed !== "object") return null;
   if (typeof parsed.reply !== "string" || !parsed.reply.trim()) return null;
@@ -353,15 +431,29 @@ function hydrateGeminiPayload(
   if (Array.isArray(parsed.cartAdditions)) {
     for (const entry of parsed.cartAdditions) {
       if (!entry || typeof entry !== "object") continue;
-      const item = entry as { productId?: unknown; quantity?: unknown };
-      const resolved = resolveCatalogProduct(item.productId, catalog);
+      const item = entry as {
+        productId?: unknown;
+        id?: unknown;
+        name?: unknown;
+        quantity?: unknown;
+      };
+      const resolved = resolveCatalogProduct(
+        item.productId ?? item.id ?? item.name,
+        catalog
+      );
       if (resolved) {
-        const qty = typeof item.quantity === "number" ? item.quantity : Number(item.quantity);
+        const qty =
+          typeof item.quantity === "number"
+            ? item.quantity
+            : Number(item.quantity);
         cartAdditionsRaw.push(toOrderItemDraft(resolved, qty));
       }
     }
   }
   const cartAdditions = mergeOrderItems(cartAdditionsRaw);
+  const hydratedCart = hydrateCartItems(context?.cartItems, catalog);
+  const lastUserMsg = context?.lastUserMsg?.trim() || "";
+  const normLastMsg = normalizeVietnamese(lastUserMsg);
 
   let orderDraft: ChatOrderDraft | null = null;
   if (parsed.orderDraft && typeof parsed.orderDraft === "object") {
@@ -371,17 +463,58 @@ function hydrateGeminiPayload(
     if (Array.isArray(draftRaw.items)) {
       for (const entry of draftRaw.items) {
         if (!entry || typeof entry !== "object") continue;
-        const item = entry as { productId?: unknown; quantity?: unknown };
-        const resolved = resolveCatalogProduct(item.productId, catalog);
+        const item = entry as {
+          productId?: unknown;
+          id?: unknown;
+          name?: unknown;
+          quantity?: unknown;
+        };
+        const resolved = resolveCatalogProduct(
+          item.productId ?? item.id ?? item.name,
+          catalog
+        );
         if (resolved) {
-          const qty = typeof item.quantity === "number" ? item.quantity : Number(item.quantity);
+          const qty =
+            typeof item.quantity === "number"
+              ? item.quantity
+              : Number(item.quantity);
           draftItemsRaw.push(toOrderItemDraft(resolved, qty));
+        } else if (
+          typeof (item.productId ?? item.id ?? item.name) === "string" &&
+          hydratedCart.length > 0
+        ) {
+          const key = String(item.productId ?? item.id ?? item.name).trim();
+          const fromCart = hydratedCart.find(
+            (c) =>
+              c.productId === key ||
+              normalizeVietnamese(c.name) === normalizeVietnamese(key)
+          );
+          if (fromCart) {
+            const qty =
+              typeof item.quantity === "number"
+                ? item.quantity
+                : Number(item.quantity) || fromCart.quantity;
+            draftItemsRaw.push({
+              ...fromCart,
+              quantity: Math.max(1, Math.min(99, Math.round(qty || 1))),
+            });
+          }
         }
       }
     }
 
+    // If customer wants to checkout cart, prefer hydratedCart if draftItemsRaw dropped items
+    const shouldFillFromCart =
+      hydratedCart.length > 0 &&
+      (draftItemsRaw.length === 0 || isCartCheckoutMessage(normLastMsg));
     const hydratedItems = mergeOrderItems(
-      draftItemsRaw.length > 0 ? draftItemsRaw : cartAdditions
+      shouldFillFromCart
+        ? draftItemsRaw.length >= hydratedCart.length
+          ? draftItemsRaw
+          : hydratedCart
+        : draftItemsRaw.length > 0
+          ? draftItemsRaw
+          : cartAdditions
     );
 
     if (hydratedItems.length > 0) {
@@ -390,21 +523,25 @@ function hydrateGeminiPayload(
           ? draftRaw.paymentMethod.trim().toUpperCase()
           : "";
       const paymentMethod =
-        paymentRaw === "VIETQR" || paymentRaw === "COD" ? paymentRaw : undefined;
+        paymentRaw === "VIETQR" || paymentRaw === "COD"
+          ? paymentRaw
+          : normLastMsg
+            ? extractPaymentMethod(normLastMsg)
+            : undefined;
 
       orderDraft = {
         customerName:
           typeof draftRaw.customerName === "string" && draftRaw.customerName.trim()
             ? draftRaw.customerName.trim()
-            : undefined,
+            : extractCustomerName(lastUserMsg),
         phone:
           typeof draftRaw.phone === "string" && draftRaw.phone.trim()
             ? draftRaw.phone.trim()
-            : undefined,
+            : extractPhone(lastUserMsg),
         address:
           typeof draftRaw.address === "string" && draftRaw.address.trim()
             ? draftRaw.address.trim()
-            : undefined,
+            : extractAddress(lastUserMsg),
         note:
           typeof draftRaw.note === "string" && draftRaw.note.trim()
             ? draftRaw.note.trim()
@@ -413,6 +550,18 @@ function hydrateGeminiPayload(
         items: hydratedItems,
       };
     }
+  } else if (
+    hydratedCart.length > 0 &&
+    normLastMsg &&
+    (isCartCheckoutMessage(normLastMsg) || isViewCartMessage(normLastMsg))
+  ) {
+    orderDraft = {
+      customerName: extractCustomerName(lastUserMsg),
+      phone: extractPhone(lastUserMsg),
+      address: extractAddress(lastUserMsg),
+      paymentMethod: extractPaymentMethod(normLastMsg),
+      items: hydratedCart,
+    };
   }
 
   // Ensure recommendedProducts includes ordered items if none were explicitly returned
@@ -688,7 +837,7 @@ function runLocalFallbackAssistant({
   paymentSettings = DEFAULT_PAYMENT_SETTINGS,
 }: {
   messages: ChatHistoryMessage[];
-  cartItems?: Array<{ id?: string; name: string; price: number; quantity: number }>;
+  cartItems?: CartItemInput[];
   config: AiTrainingConfig;
   catalog: CatalogProduct[];
   attempts: ChatAttemptLog[];
@@ -698,11 +847,12 @@ function runLocalFallbackAssistant({
     [...messages].reverse().find((m) => m.role === "user")?.content?.trim() || "";
   const norm = normalizeVietnamese(lastUserMsg);
 
-  const intentRegex = /\b(dat|mua|order|ship|giao|lay|cho minh|cho toi|chot don|them)\b/;
-  const hasOrderIntent = intentRegex.test(norm);
+  const intentRegex = /\b(dat|mua|order|ship|giao|lay|cho minh|cho toi|chot don|them|thanh toan|tinh tien|chot gio|len don)\b/;
+  const hasOrderIntent = intentRegex.test(norm) && !isPurePaymentFaqMessage(norm);
   const matchedOrderItems = extractMatchedItemsWithQuantities(lastUserMsg, catalog);
+  const hydratedCart = hydrateCartItems(cartItems, catalog);
 
-  // 1. Order intent with matched products (or ordering existing cartItems)
+  // 1. Order intent with explicitly mentioned products
   if (hasOrderIntent && matchedOrderItems.length > 0) {
     const phone = extractPhone(lastUserMsg);
     const address = extractAddress(lastUserMsg);
@@ -743,7 +893,56 @@ function runLocalFallbackAssistant({
     };
   }
 
-  // 1b. Always answer payment questions with live paymentSettings before static Q&A
+  // 1a. Cart inspection / cart checkout BEFORE FAQ/Q&A when user has items in cart
+  if (
+    hydratedCart.length > 0 &&
+    (isCartCheckoutMessage(norm) || isViewCartMessage(norm))
+  ) {
+    const phone = extractPhone(lastUserMsg);
+    const address = extractAddress(lastUserMsg);
+    const customerName = extractCustomerName(lastUserMsg);
+    const paymentMethod = extractPaymentMethod(norm);
+    const totalCartAmount = hydratedCart.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+    const totalQty = hydratedCart.reduce((sum, item) => sum + item.quantity, 0);
+    const cartSummary = hydratedCart
+      .map(
+        (i) =>
+          `${i.quantity} ${i.name} (${formatPriceShort(i.price * i.quantity)})`
+      )
+      .join(", ");
+
+    const missingFields: string[] = [];
+    if (!phone) missingFields.push("số điện thoại");
+    if (!address) missingFields.push("địa chỉ giao hàng");
+
+    const actionHint =
+      missingFields.length > 0
+        ? ` Bạn điền thêm ${missingFields.join(" và ")} rồi chọn VietQR hoặc COD trên phiếu ngay bên dưới để hoàn tất thanh toán nhé!`
+        : " Trạm đã điền sẵn thông tin và tổng tiền trên phiếu bên dưới, bạn bấm Xác nhận đặt hàng để lấy mã QR thanh toán nhé!";
+
+    return {
+      reply: `Giỏ hàng của bạn hiện có ${totalQty} phần: ${cartSummary}. Tổng cộng ${formatPriceShort(
+        totalCartAmount
+      )}.${actionHint}`,
+      recommendedProducts: [],
+      cartAdditions: [],
+      orderDraft: {
+        customerName,
+        phone,
+        address,
+        paymentMethod,
+        items: hydratedCart,
+      },
+      modelUsed: "local-tram-fallback",
+      mode: "fallback",
+      attempts,
+    };
+  }
+
+  // 1b. Answer general payment questions with live paymentSettings before static Q&A
   if (
     !hasOrderIntent &&
     /\b(thanh toan|vietqr|chuyen khoan|cod|tien mat|ngan hang|stk|so tai khoan)\b/.test(
@@ -795,47 +994,6 @@ function runLocalFallbackAssistant({
       mode: "fallback",
       attempts,
     };
-  }
-
-  // 3. Order intent using current cart items (if customer asks to place existing cart)
-  if (
-    hasOrderIntent &&
-    cartItems &&
-    cartItems.length > 0 &&
-    /\b(dat don|chot don|giao hang|ship|thanh toan|gio hang)\b/.test(norm)
-  ) {
-    const hydratedCart = mergeOrderItems(
-      cartItems
-        .map((c) => {
-          const resolved = resolveCatalogProduct(c.id || c.name, catalog);
-          return resolved ? toOrderItemDraft(resolved, c.quantity) : null;
-        })
-        .filter((x): x is ChatOrderItemDraft => Boolean(x))
-    );
-
-    if (hydratedCart.length > 0) {
-      const phone = extractPhone(lastUserMsg);
-      const address = extractAddress(lastUserMsg);
-      const customerName = extractCustomerName(lastUserMsg);
-      const paymentMethod = extractPaymentMethod(norm);
-
-      return {
-        reply:
-          "Trạm đã tạo phiếu đơn từ giỏ hàng hiện tại của bạn. Bạn kiểm tra thông tin người nhận và bấm xác nhận bên dưới nhé!",
-        recommendedProducts: [],
-        cartAdditions: [],
-        orderDraft: {
-          customerName,
-          phone,
-          address,
-          paymentMethod,
-          items: hydratedCart,
-        },
-        modelUsed: "local-tram-fallback",
-        mode: "fallback",
-        attempts,
-      };
-    }
   }
 
   // 4. Domain-specific helpful intents
@@ -1012,12 +1170,16 @@ async function runGroqFailover({
   apiKey,
   catalog,
   attempts,
+  cartItems,
+  lastUserMsg,
 }: {
   groqMessages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
   models: string[];
   apiKey: string;
   catalog: CatalogProduct[];
   attempts: ChatAttemptLog[];
+  cartItems?: CartItemInput[];
+  lastUserMsg?: string;
 }): Promise<ChatApiResponseData | null> {
   const callGroqOnce = async (
     model: string,
@@ -1159,7 +1321,10 @@ async function runGroqFailover({
         continue;
       }
 
-      const hydrated = hydrateGeminiPayload(parsed, catalog);
+      const hydrated = hydrateGeminiPayload(parsed, catalog, {
+        cartItems,
+        lastUserMsg,
+      });
       if (!hydrated) {
         console.warn(`[GroqChat] Model ${model} JSON failed schema validation`);
         attempts.push({
@@ -1206,7 +1371,7 @@ export async function runChatCompletion({
   geminiApiKey,
 }: {
   messages: ChatHistoryMessage[];
-  cartItems?: Array<{ id?: string; name: string; price: number; quantity: number }>;
+  cartItems?: CartItemInput[];
   config: AiTrainingConfig;
   apiKey?: string;
   groqApiKey?: string;
@@ -1217,6 +1382,8 @@ export async function runChatCompletion({
     loadPaymentSettings(),
   ]);
   const attempts: ChatAttemptLog[] = [];
+  const lastUserMsg =
+    [...messages].reverse().find((m) => m.role === "user")?.content?.trim() || "";
   const provider: AiProvider = config.provider === "gemini" ? "gemini" : "groq";
   const effectiveKey =
     provider === "groq"
@@ -1261,6 +1428,8 @@ export async function runChatCompletion({
       apiKey: effectiveKey,
       catalog,
       attempts,
+      cartItems,
+      lastUserMsg,
     });
     if (groqResult) {
       return groqResult;
@@ -1422,7 +1591,10 @@ export async function runChatCompletion({
         continue;
       }
 
-      const hydrated = hydrateGeminiPayload(parsed, catalog);
+      const hydrated = hydrateGeminiPayload(parsed, catalog, {
+        cartItems,
+        lastUserMsg,
+      });
       if (!hydrated) {
         console.warn(`[GeminiChat] Model ${model} JSON failed schema validation`);
         attempts.push({

@@ -806,13 +806,18 @@ export default function AiChatWidget() {
       { role: "user", content: text },
     ];
 
+    const storeItems = useCartStore.getState().items;
+    const liveCartItems = storeItems.length > 0 ? storeItems : cartItems;
+
     const cartPayload =
-      cartItems.length > 0
-        ? cartItems.map((item) => ({
+      liveCartItems.length > 0
+        ? liveCartItems.map((item) => ({
             id: item.id,
             name: item.name,
             price: item.price,
             quantity: item.quantity,
+            image: item.image,
+            subCategory: item.subCategory || null,
           }))
         : undefined;
 
@@ -864,7 +869,10 @@ export default function AiChatWidget() {
           ? payload.cartAdditions
           : [],
         orderDraft: payload.orderDraft
-          ? normalizeDraft(payload.orderDraft)
+          ? normalizeDraft(
+              payload.orderDraft,
+              doCartItemsMatch(liveCartItems, payload.orderDraft.items)
+            )
           : null,
       };
 
