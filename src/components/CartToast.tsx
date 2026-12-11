@@ -32,7 +32,7 @@ export default function CartToast() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.96 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-6 right-4 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] bg-paper-card border-2 border-ink rounded-2xl overflow-hidden shadow-tram"
+          className="fixed bottom-24 right-4 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] bg-paper-card border-2 border-ink rounded-2xl overflow-hidden shadow-tram"
         >
           <TramRibbon height="h-1" />
           <div className="p-3.5">

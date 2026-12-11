@@ -7,6 +7,7 @@ import {
   SquaresFour,
   ClipboardText,
   Coffee,
+  Robot,
   ArrowLeft,
   List,
   X,
@@ -31,6 +32,7 @@ export default function AdminLayout({
     { label: "Tổng Quan", href: "/admin", icon: SquaresFour },
     { label: "Quản Lý Đơn Hàng", href: "/admin/orders", icon: ClipboardText },
     { label: "Quản Lý Món Ăn", href: "/admin/products", icon: Coffee },
+    { label: "Huấn Luyện AI", href: "/admin/ai", icon: Robot },
   ];
 
   const isActive = (href: string) => {
@@ -115,7 +117,7 @@ export default function AdminLayout({
                   key={item.href}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
                     active
                       ? "bg-[#EC9D38] text-ink shadow-sm"
                       : "text-white/80 hover:bg-white/10 hover:text-white"
