@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { SESSION_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
 import { loadPaymentSettings } from "@/lib/paymentConfig";
@@ -36,25 +37,32 @@ export async function GET(
       paymentSettings,
     });
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        ...order,
-        vietQrUrl,
-        paymentInfo: {
-          bankId: paymentSettings.bankId,
-          bankName: paymentSettings.bankName,
-          accountNo: paymentSettings.accountNo,
-          accountName: paymentSettings.accountName,
-          transferPrefix: paymentSettings.transferPrefix,
-          transferContent: formatTransferContent(
-            order.orderCode,
-            paymentSettings.transferPrefix
-          ),
-          paymentNote: paymentSettings.paymentNote,
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          ...order,
+          vietQrUrl,
+          paymentInfo: {
+            bankId: paymentSettings.bankId,
+            bankName: paymentSettings.bankName,
+            accountNo: paymentSettings.accountNo,
+            accountName: paymentSettings.accountName,
+            transferPrefix: paymentSettings.transferPrefix,
+            transferContent: formatTransferContent(
+              order.orderCode,
+              paymentSettings.transferPrefix
+            ),
+            paymentNote: paymentSettings.paymentNote,
+          },
         },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+        },
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       { success: false, error: "Lỗi hệ thống khi tìm đơn hàng" },
@@ -90,6 +98,13 @@ export async function PATCH(
         items: true,
       },
     });
+
+    try {
+      revalidatePath("/admin/orders");
+      revalidatePath(`/order/${updated.orderCode}`);
+    } catch {
+      // ignore revalidate errors
+    }
 
     return NextResponse.json({
       success: true,
