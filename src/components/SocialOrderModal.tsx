@@ -49,7 +49,7 @@ export default function SocialOrderModal({
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-lg bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden z-10">
+      <div className="relative w-full max-w-lg bg-paper-card rounded-[32px] border border-ink/[0.08] soft-shadow-elevated overflow-hidden z-10">
         {/* Header */}
         <div
           className={`p-5 flex items-center justify-between text-white ${
@@ -122,7 +122,7 @@ export default function SocialOrderModal({
               rows={4}
               value={messageContent}
               onClick={handleCopy}
-              className="w-full p-3 rounded-xl bg-paper border-2 border-ink/25 text-xs font-mono text-ink focus:outline-none cursor-pointer"
+              className="w-full p-3 rounded-2xl bg-paper/75 border border-ink/15 text-xs font-mono text-ink focus:outline-none cursor-pointer"
             />
           </div>
 
@@ -134,9 +134,9 @@ export default function SocialOrderModal({
                   target="_blank"
                   rel="noreferrer"
                   onClick={handleCopy}
-                  className="btn-tactile w-full py-3.5 px-4 bg-[#1877F2] hover:brightness-105 text-white font-bold text-xs uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-2"
+                  className="btn-tactile sheen-surface w-full py-3.5 px-4 bg-[#1877F2] hover:brightness-105 text-white font-semibold text-xs rounded-full soft-shadow-warm flex items-center justify-center gap-2"
                 >
-                  <span className="w-5 h-5 rounded bg-white flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center">
                     <BrandIcon name="messenger" className="w-3.5 h-3.5" />
                   </span>
                   <span>1. Mở Chat Messenger Facebook</span>
@@ -149,7 +149,7 @@ export default function SocialOrderModal({
                     target="_blank"
                     rel="noreferrer"
                     onClick={handleCopy}
-                    className="btn-tactile flex-1 py-2.5 px-3 bg-paper hover:bg-paper-ink text-ink font-bold text-xs rounded-xl border border-ink/30 flex items-center justify-center gap-1.5 text-center"
+                    className="btn-tactile flex-1 py-2.5 px-3 bg-paper hover:bg-paper-ink text-ink font-semibold text-xs rounded-full border border-ink/10 flex items-center justify-center gap-1.5 text-center"
                   >
                     <span>Mở link m.me</span>
                     <ArrowUpRight weight="bold" className="w-3 h-3 text-muted" />
@@ -159,7 +159,7 @@ export default function SocialOrderModal({
                     href={FACEBOOK_PAGE_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="btn-tactile flex-1 py-2.5 px-3 bg-paper hover:bg-paper-ink text-ink font-bold text-xs rounded-xl border border-ink/30 flex items-center justify-center gap-1.5 text-center"
+                    className="btn-tactile flex-1 py-2.5 px-3 bg-paper hover:bg-paper-ink text-ink font-semibold text-xs rounded-full border border-ink/10 flex items-center justify-center gap-1.5 text-center"
                   >
                     <BrandIcon name="facebook" className="w-3.5 h-3.5" />
                     <span>Xem Fanpage</span>
@@ -172,9 +172,9 @@ export default function SocialOrderModal({
                 target="_blank"
                 rel="noreferrer"
                 onClick={handleCopy}
-                className="btn-tactile w-full py-3.5 px-4 bg-[#0068FF] hover:brightness-105 text-white font-bold text-xs uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-2"
+                className="btn-tactile sheen-surface w-full py-3.5 px-4 bg-[#0068FF] hover:brightness-105 text-white font-semibold text-xs rounded-full soft-shadow-warm flex items-center justify-center gap-2"
               >
-                <span className="w-5 h-5 rounded bg-white flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center">
                   <BrandIcon name="zalo" className="w-4 h-4" />
                 </span>
                 <span>Mở Zalo Gửi Tin Nhắn</span>

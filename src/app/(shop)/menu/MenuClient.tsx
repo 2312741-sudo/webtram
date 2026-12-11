@@ -65,6 +65,13 @@ function getCategoryStyle(name: string) {
   };
 }
 
+function getStationRank(name: string) {
+  if (name.includes("Trạm Chanh")) return 0;
+  if (name.includes("Trạm Sữa")) return 1;
+  if (name.includes("Trạm Bánh")) return 2;
+  return 3;
+}
+
 export default function MenuClient({
   initialProducts,
   categories,
@@ -76,6 +83,14 @@ export default function MenuClient({
   const [activeSubCategory, setActiveSubCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc">("default");
+
+  const sortedCategories = useMemo(
+    () =>
+      [...categories].sort(
+        (a, b) => getStationRank(a.name) - getStationRank(b.name)
+      ),
+    [categories]
+  );
 
   const availableSubCategories = useMemo(() => {
     const subs = new Set<string>();
@@ -117,20 +132,21 @@ export default function MenuClient({
   return (
     <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 space-y-8">
       {/* Header Banner */}
-      <ScrollReveal direction="up" delay={0.04} className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-paper-card border border-ink/20 text-ink text-xs font-bold uppercase tracking-wider">
+      <ScrollReveal direction="up" delay={0.04} className="text-center max-w-2xl mx-auto space-y-3.5">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-paper-card border border-ink/[0.08] soft-shadow-warm text-ink text-xs font-semibold tracking-wide">
           <span className="flex items-center gap-1" aria-hidden="true">
-            <span className="w-2 h-2 rounded-full bg-[#2C6779]" />
             <span className="w-2 h-2 rounded-full bg-[#EC9D38]" />
+            <span className="w-2 h-2 rounded-full bg-[#2C6779]" />
             <span className="w-2 h-2 rounded-full bg-[#A1373B]" />
           </span>
           <span>Thực Đơn Tươi Mới • Pha Chế Trực Tiếp</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-ink leading-tight">
-          Thực Đơn Trạm Đà Lạt
+          Thực Đơn Trạm
         </h1>
+        <TramRibbon height="h-1.5" rounded shimmer className="max-w-[140px] mx-auto opacity-90" />
         <p className="text-sm text-ink/75">
-          Trà trái cây tự nhiên, sữa hạt bổ dưỡng & bánh nướng nóng hổi mỗi tối (19:00 – 24:00).
+          Trà trái cây tự nhiên, sữa hạt bổ dưỡng &amp; bánh nướng nóng hổi mỗi tối (19:00 – 24:00).
         </p>
       </ScrollReveal>
 
@@ -149,11 +165,11 @@ export default function MenuClient({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm kiếm món (ví dụ: trà chanh, bơ coco, bánh lăn...)"
               aria-label="Tìm kiếm món ăn hoặc thức uống"
-              className="w-full pl-11 pr-10 py-3 rounded-xl bg-paper-card border-2 border-ink text-sm font-semibold text-ink placeholder:text-muted/70 shadow-[0_3px_0_#181C1F] focus:outline-none focus:border-[#A1373B] transition-colors"
+              className="w-full pl-11 pr-10 py-3 rounded-full bg-paper-card border border-ink/[0.09] text-sm font-medium text-ink placeholder:text-muted/70 soft-shadow-warm focus:outline-none focus:border-[#2C6779] transition-colors"
             />
             <MagnifyingGlass
               weight="bold"
-              className="w-4 h-4 text-ink absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-ink/70 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             {searchQuery && (
               <button
@@ -168,13 +184,13 @@ export default function MenuClient({
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <div className="flex items-center gap-2 bg-paper-card border-2 border-ink rounded-xl px-3.5 py-3 shadow-[0_3px_0_#181C1F] text-xs font-bold text-ink w-full sm:w-auto">
+            <div className="flex items-center gap-2 bg-paper-card border border-ink/[0.09] rounded-full px-4 py-3 soft-shadow-warm text-xs font-semibold text-ink w-full sm:w-auto">
               <ArrowsDownUp weight="duotone" className="w-4 h-4 text-[#2C6779] shrink-0" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
                 aria-label="Sắp xếp thực đơn"
-                className="bg-transparent text-ink font-bold focus:outline-none cursor-pointer pr-1"
+                className="bg-transparent text-ink font-semibold focus:outline-none cursor-pointer pr-1"
               >
                 <option value="default">Sắp xếp: Mặc định</option>
                 <option value="price-asc">Giá: Thấp đến cao</option>
@@ -184,13 +200,13 @@ export default function MenuClient({
           </div>
         </ScrollReveal>
 
-        {/* Main 3-Color Station Tabs with shared-element pill */}
+        {/* Main 3-Color Station Tabs with shared-element pill (Trạm Chanh -> Trạm Sữa -> Trạm Bánh) */}
         <ScrollReveal
           direction="up"
           delay={0.12}
           className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
         >
-          {[{ id: "all", name: "Tất cả", slug: "all" }, ...categories].map((cat) => {
+          {[{ id: "all", name: "Tất cả", slug: "all" }, ...sortedCategories].map((cat) => {
             const isAll = cat.id === "all";
             const isActive = activeCategory === (isAll ? "all" : cat.name);
             const count = isAll
@@ -207,10 +223,10 @@ export default function MenuClient({
                   setActiveCategory(isAll ? "all" : cat.name);
                   setActiveSubCategory("all");
                 }}
-                className={`relative px-4 py-2.5 rounded-xl border-2 border-ink text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 overflow-hidden ${
+                className={`relative px-4 py-2.5 rounded-full border text-xs font-semibold transition-all flex items-center gap-2 overflow-hidden ${
                   isActive
-                    ? "shadow-[0_3px_0_#181C1F]"
-                    : "bg-paper-card hover:bg-white text-ink"
+                    ? "border-transparent soft-shadow-warm"
+                    : "bg-paper-card border-ink/[0.08] hover:bg-white text-ink"
                 }`}
                 style={
                   isActive
@@ -244,19 +260,19 @@ export default function MenuClient({
           <ScrollReveal
             direction="up"
             delay={0.16}
-            className="flex flex-wrap items-center justify-center gap-2 pt-3 border-t border-ink/10"
+            className="flex flex-wrap items-center justify-center gap-2 pt-3 border-t border-ink/[0.07]"
           >
-            <span className="text-xs font-bold text-muted flex items-center gap-1 mr-1">
+            <span className="text-xs font-semibold text-muted flex items-center gap-1 mr-1">
               <SlidersHorizontal weight="duotone" className="w-3.5 h-3.5 text-ink" />
               Nhóm:
             </span>
             <button
               type="button"
               onClick={() => setActiveSubCategory("all")}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors border ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
                 activeSubCategory === "all"
                   ? "bg-[#2C6779] text-white border-[#2C6779]"
-                  : "bg-paper-card text-ink border-ink/20 hover:border-ink"
+                  : "bg-paper-card text-ink border-ink/[0.08] hover:border-ink/20"
               }`}
             >
               Tất cả
@@ -266,10 +282,10 @@ export default function MenuClient({
                 key={sub}
                 type="button"
                 onClick={() => setActiveSubCategory(sub)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors border ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
                   activeSubCategory === sub
                     ? "bg-[#2C6779] text-white border-[#2C6779]"
-                    : "bg-paper-card text-ink border-ink/20 hover:border-ink"
+                    : "bg-paper-card text-ink border-ink/[0.08] hover:border-ink/20"
                 }`}
               >
                 {sub}
@@ -280,7 +296,7 @@ export default function MenuClient({
       </div>
 
       {/* Result stats */}
-      <div className="flex items-center justify-between text-xs font-bold text-muted px-1">
+      <div className="flex items-center justify-between text-xs font-semibold text-muted px-1">
         <span>Hiển thị {filteredProducts.length} món</span>
         {searchQuery && (
           <span>Kết quả tìm kiếm cho: &ldquo;{searchQuery}&rdquo;</span>
@@ -292,8 +308,8 @@ export default function MenuClient({
 
       {/* Bottom Service Banner on Menu */}
       <ScrollReveal direction="up" delay={0.08} className="pt-4">
-        <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
-          <TramRibbon height="h-1.5" />
+        <div className="sheen-surface bg-paper-card rounded-[32px] border border-ink/[0.07] soft-shadow-elevated overflow-hidden">
+          <TramRibbon height="h-1.5" shimmer />
           <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-1.5 text-center sm:text-left">
               <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-bold text-[#A1373B] uppercase tracking-wider">
@@ -311,13 +327,13 @@ export default function MenuClient({
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href="/hours"
-                className="btn-tactile px-5 py-3 bg-paper hover:bg-paper-ink text-ink font-bold text-xs uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_2px_0_#181C1F]"
+                className="btn-tactile px-5 py-3 bg-paper hover:bg-paper-ink text-ink font-semibold text-xs sm:text-sm rounded-full border border-ink/[0.08]"
               >
                 Xem 3 chi nhánh
               </Link>
               <Link
                 href="/cart"
-                className="btn-tactile px-5 py-3 bg-[#A1373B] hover:bg-[#7E2930] text-white font-bold text-xs uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center gap-1.5"
+                className="btn-tactile sheen-surface px-5 py-3 bg-[#A1373B] hover:bg-[#7E2930] text-white font-semibold text-xs sm:text-sm rounded-full soft-shadow-warm flex items-center gap-1.5"
               >
                 <span>Xem giỏ hàng</span>
                 <ArrowRight weight="bold" className="w-3.5 h-3.5" />

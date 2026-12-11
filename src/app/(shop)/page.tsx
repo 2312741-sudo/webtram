@@ -67,10 +67,10 @@ export default async function HomePage() {
       <section className="relative pt-8 pb-4 md:py-14">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <HeroEntrance />
             </div>
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6">
               <HeroShowcase />
             </div>
           </div>
@@ -137,25 +137,27 @@ export default async function HomePage() {
               direction="up"
               className="h-full"
             >
-              <article className="relative bg-paper-card rounded-2xl p-6 border border-ink/20 shadow-tram-card flex flex-col justify-between h-full overflow-hidden">
+              <article className="sheen-surface relative bg-paper-card rounded-[28px] p-6 border border-ink/[0.07] soft-shadow-warm flex flex-col justify-between h-full overflow-hidden">
                 <span
-                  className="absolute top-0 left-0 right-0 h-1"
-                  style={{ backgroundColor: t.accentBar }}
+                  className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full opacity-25"
+                  style={{
+                    background: `radial-gradient(circle, ${t.accentBar} 0%, transparent 70%)`,
+                  }}
                   aria-hidden="true"
                 />
-                <div className="space-y-3.5 pt-1">
+                <div className="relative space-y-3.5 pt-1">
                   <div className="flex items-center gap-1" aria-label={`Đánh giá ${t.rating} sao`}>
                     {Array.from({ length: t.rating }).map((_, i) => (
                       <Star key={i} weight="fill" className="w-4 h-4 text-[#EC9D38]" />
                     ))}
                   </div>
 
-                  <p className="text-sm text-ink/85 leading-relaxed italic">
+                  <p className="text-sm text-ink/80 leading-relaxed italic">
                     &ldquo;{t.quote}&rdquo;
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-ink/10 mt-5 flex items-center justify-between gap-2">
+                <div className="relative pt-4 border-t border-ink/[0.06] mt-5 flex items-center justify-between gap-2">
                   <div>
                     <h3 className="font-serif font-semibold text-ink text-sm">
                       {t.author}
@@ -165,7 +167,7 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <span
-                    className="text-[11px] font-bold px-2.5 py-1 rounded-md shrink-0"
+                    className="text-[11px] font-bold px-3 py-1 rounded-full shrink-0"
                     style={{ backgroundColor: t.tagBg, color: t.tagText }}
                   >
                     {t.favorite}

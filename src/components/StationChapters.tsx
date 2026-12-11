@@ -119,9 +119,9 @@ function DesktopStationChapters() {
 
   return (
     <div ref={containerRef} className="lg:min-h-[210vh]">
-      <div className="sticky top-24 py-4">
-        <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
-          <TramRibbon height="h-1.5" />
+      <div className="sticky top-28 py-4">
+        <div className="bg-paper-card rounded-[32px] border border-ink/[0.07] soft-shadow-elevated overflow-hidden">
+          <TramRibbon height="h-1.5" shimmer />
 
           <div className="p-8 xl:p-10 grid grid-cols-12 gap-8 items-center min-h-[540px]">
             <div className="col-span-6 space-y-6">
@@ -145,14 +145,14 @@ function DesktopStationChapters() {
                       key={chap.id}
                       type="button"
                       onClick={() => setActiveIndex(idx)}
-                      className={`w-full text-left p-4 rounded-2xl border transition-colors duration-200 flex items-start gap-3.5 ${
+                      className={`w-full text-left p-4 rounded-[22px] border transition-all duration-200 flex items-start gap-3.5 ${
                         isSelected
-                          ? "bg-paper border-ink shadow-xs"
-                          : "bg-transparent border-ink/10 hover:border-ink/30 hover:bg-paper/40"
+                          ? "bg-paper/80 border-ink/15 soft-shadow-warm"
+                          : "bg-transparent border-ink/[0.07] hover:border-ink/15 hover:bg-paper/40"
                       }`}
                     >
                       <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-ink/15 transition-colors"
+                        className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors"
                         style={{
                           backgroundColor: isSelected ? chap.color : chap.softBg,
                           color: isSelected ? chap.textOnBrand : chap.colorDark,
@@ -167,7 +167,7 @@ function DesktopStationChapters() {
                             {chap.num} · {chap.station}
                           </span>
                           <span
-                            className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
+                            className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
                             style={{
                               backgroundColor: chap.softBg,
                               color: chap.colorDark,
@@ -178,10 +178,10 @@ function DesktopStationChapters() {
                         </div>
                         {isSelected && (
                           <div className="mt-1.5 space-y-2">
-                            <p className="text-xs text-ink/80 leading-relaxed">
+                            <p className="text-xs text-ink/75 leading-relaxed">
                               {chap.desc}
                             </p>
-                            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                            <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
                               <MapPin
                                 weight="duotone"
                                 className="w-3.5 h-3.5"
@@ -200,7 +200,7 @@ function DesktopStationChapters() {
               <div className="pt-1 flex items-center gap-4">
                 <Link
                   href={active.link}
-                  className="btn-tactile inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-ink font-bold text-xs uppercase tracking-wider shadow-[0_3px_0_#181C1F]"
+                  className="btn-tactile sheen-surface inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-xs sm:text-sm soft-shadow-warm"
                   style={{
                     backgroundColor: active.color,
                     color: active.textOnBrand,
@@ -235,7 +235,7 @@ function DesktopStationChapters() {
                   transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                   className="grid grid-cols-12 gap-3.5 items-stretch"
                 >
-                  <div className="col-span-8 aspect-[4/5] rounded-2xl overflow-hidden border-2 border-ink bg-paper">
+                  <div className="col-span-8 aspect-[4/5] rounded-[24px] overflow-hidden border border-ink/[0.07] bg-paper soft-shadow-warm">
                     <img
                       src={getOptimizedImageSrc(active.mainImage)}
                       alt={active.station}
@@ -247,7 +247,7 @@ function DesktopStationChapters() {
                     />
                   </div>
                   <div className="col-span-4 flex flex-col gap-3.5">
-                    <div className="flex-1 rounded-2xl overflow-hidden border-2 border-ink bg-paper">
+                    <div className="flex-1 rounded-[24px] overflow-hidden border border-ink/[0.07] bg-paper soft-shadow-warm">
                       <img
                         src={getOptimizedImageSrc(active.detailImage)}
                         alt={active.signHeadline}
@@ -259,7 +259,7 @@ function DesktopStationChapters() {
                       />
                     </div>
                     <div
-                      className="rounded-2xl p-4 border-2 border-ink flex flex-col justify-between"
+                      className="rounded-[24px] p-4 flex flex-col justify-between soft-shadow-warm"
                       style={{
                         backgroundColor: active.color,
                         color: active.textOnBrand,
@@ -268,7 +268,7 @@ function DesktopStationChapters() {
                       <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">
                         Món nổi bật
                       </span>
-                      <ul className="mt-2 space-y-1 text-xs font-bold leading-snug">
+                      <ul className="mt-2 space-y-1 text-xs font-semibold leading-snug">
                         {active.highlights.map((h) => (
                           <li key={h} className="truncate">
                             • {h}
@@ -303,8 +303,8 @@ export default function StationChapters() {
         {isDesktop ? (
           <DesktopStationChapters />
         ) : (
-          <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
-            <TramRibbon height="h-1.5" />
+          <div className="bg-paper-card rounded-[32px] border border-ink/[0.07] soft-shadow-elevated overflow-hidden">
+            <TramRibbon height="h-1.5" shimmer />
             <div className="p-8 xl:p-10 grid grid-cols-12 gap-8 items-center min-h-[540px]">
               <div className="col-span-6 space-y-5">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#2C6779] block">
@@ -315,7 +315,7 @@ export default function StationChapters() {
                 </h2>
                 <p className="text-sm text-ink/80 leading-relaxed">{fallback.desc}</p>
               </div>
-              <div className="col-span-6 aspect-[4/3] rounded-2xl overflow-hidden border-2 border-ink bg-paper">
+              <div className="col-span-6 aspect-[4/3] rounded-[24px] overflow-hidden border border-ink/[0.07] bg-paper">
                 <img
                   src={getOptimizedImageSrc(fallback.mainImage)}
                   alt={fallback.station}
@@ -349,14 +349,13 @@ export default function StationChapters() {
           {CHAPTERS.map((chap) => (
             <div
               key={chap.id}
-              className="bg-paper-card rounded-2xl border-2 border-ink overflow-hidden flex flex-col justify-between shadow-tram-card"
+              className="sheen-surface relative bg-paper-card rounded-[28px] border border-ink/[0.07] overflow-hidden flex flex-col justify-between soft-shadow-warm"
             >
               <div>
-                <div className="h-1.5 w-full" style={{ backgroundColor: chap.color }} />
                 <div className="p-5 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full"
                       style={{
                         backgroundColor: chap.softBg,
                         color: chap.colorDark,
@@ -367,7 +366,7 @@ export default function StationChapters() {
                     </span>
                   </div>
 
-                  <div className="aspect-[4/3] rounded-xl overflow-hidden border border-ink/15 bg-paper">
+                  <div className="aspect-[4/3] rounded-[22px] overflow-hidden border border-ink/[0.06] bg-paper">
                     <img
                       src={getOptimizedImageSrc(chap.mainImage)}
                       alt={chap.station}
@@ -383,7 +382,7 @@ export default function StationChapters() {
                     <h3 className="font-serif text-xl font-semibold text-ink">
                       {chap.signHeadline}
                     </h3>
-                    <p className="text-xs text-ink/75 leading-relaxed">
+                    <p className="text-xs text-ink/70 leading-relaxed">
                       {chap.desc}
                     </p>
                   </div>
@@ -393,7 +392,7 @@ export default function StationChapters() {
               <div className="px-5 pb-5">
                 <Link
                   href={chap.link}
-                  className="btn-tactile w-full py-3 rounded-xl border-2 border-ink font-bold text-xs uppercase tracking-wider shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-1.5"
+                  className="btn-tactile sheen-surface w-full py-3 rounded-full font-semibold text-xs flex items-center justify-center gap-1.5 soft-shadow-warm"
                   style={{
                     backgroundColor: chap.color,
                     color: chap.textOnBrand,

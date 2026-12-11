@@ -3,6 +3,8 @@ import React from "react";
 interface TramRibbonProps {
   height?: string;
   withTopRule?: boolean;
+  rounded?: boolean;
+  shimmer?: boolean;
   className?: string;
 }
 
@@ -10,10 +12,15 @@ interface TramRibbonProps {
 export default function TramRibbon({
   height = "h-1.5",
   withTopRule = false,
+  rounded = false,
+  shimmer = false,
   className = "",
 }: TramRibbonProps) {
   return (
-    <div className={`w-full overflow-hidden ${className}`} aria-hidden="true">
+    <div
+      className={`relative w-full overflow-hidden ${rounded ? "rounded-full" : ""} ${className}`}
+      aria-hidden="true"
+    >
       {withTopRule && <div className="h-[1.5px] w-full bg-white/90" />}
       <div className={`relative flex w-full ${height}`}>
         <div className="h-full flex-1 bg-[#2C6779]" />
@@ -26,6 +33,7 @@ export default function TramRibbon({
           style={{ clipPath: "polygon(6px 0, 100% 0, 100% 100%, 0 100%)" }}
         />
       </div>
+      {shimmer && <div className="ribbon-glint pointer-events-none absolute inset-0" />}
     </div>
   );
 }

@@ -26,29 +26,29 @@ export default function MarqueeBanner() {
   ];
 
   return (
-    <div className="relative bg-ink text-paper select-none">
-      <TramRibbon height="h-1" />
-      <div className="marquee-wrap overflow-hidden py-3">
-        <div className="flex w-max animate-marquee space-x-8">
-          {[...items, ...items].map((item, idx) => {
-            const Icon = item.Icon;
-            return (
-              <div key={idx} className="flex items-center space-x-8">
-                <span className="inline-flex items-center gap-2 font-serif font-semibold text-xs sm:text-sm tracking-wider uppercase whitespace-nowrap text-paper">
-                  <Icon weight="duotone" className="w-4 h-4 shrink-0" style={{ color: item.color }} />
-                  <span>{item.text}</span>
-                </span>
-                <span className="flex items-center gap-1" aria-hidden="true">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2C6779]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#EC9D38]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#A1373B]" />
-                </span>
-              </div>
-            );
-          })}
+    <div className="max-w-[1200px] mx-auto px-5 sm:px-8 select-none">
+      <div className="relative rounded-full glass-mist border border-ink/[0.07] soft-shadow-warm overflow-hidden">
+        <div className="marquee-wrap overflow-hidden py-3">
+          <div className="flex w-max animate-marquee space-x-8">
+            {[...items, ...items].map((item, idx) => {
+              const Icon = item.Icon;
+              return (
+                <div key={idx} className="flex items-center space-x-8">
+                  <span className="inline-flex items-center gap-2 font-serif font-semibold text-xs sm:text-sm tracking-wider uppercase whitespace-nowrap text-ink">
+                    <Icon weight="duotone" className="w-4 h-4 shrink-0" style={{ color: item.color }} />
+                    <span>{item.text}</span>
+                  </span>
+                  <span className="flex items-center gap-1" aria-hidden="true">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#EC9D38]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2C6779]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#A1373B]" />
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
-      <TramRibbon height="h-1" />
     </div>
   );
 }

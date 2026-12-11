@@ -182,7 +182,7 @@ export default function CartPage() {
       </div>
 
       {items.length === 0 ? (
-        <div className="text-center py-20 bg-paper-card rounded-3xl border-2 border-ink shadow-tram-card p-8 max-w-lg mx-auto">
+        <div className="text-center py-20 bg-paper-card rounded-[32px] border border-ink/[0.07] soft-shadow-warm p-8 max-w-lg mx-auto">
           <ShoppingBagOpen weight="duotone" className="w-16 h-16 text-[#2C6779] mx-auto mb-4" />
           <h2 className="font-serif text-2xl font-semibold text-ink mb-2">
             Giỏ hàng của bạn đang trống
@@ -192,7 +192,7 @@ export default function CartPage() {
           </p>
           <Link
             href="/menu"
-            className="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 bg-[#A1373B] hover:bg-[#7E2930] text-white font-bold text-sm uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F]"
+            className="btn-tactile sheen-surface inline-flex items-center gap-2 px-7 py-3.5 bg-[#A1373B] hover:bg-[#7E2930] text-white font-semibold text-sm rounded-full soft-shadow-warm"
           >
             <span>Khám phá thực đơn ngay</span>
             <ArrowRight weight="bold" className="w-4 h-4" />
@@ -202,24 +202,24 @@ export default function CartPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Cart Items (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram-card overflow-hidden">
-              <TramRibbon height="h-1" />
+            <div className="bg-paper-card rounded-[32px] border border-ink/[0.07] soft-shadow-warm overflow-hidden">
+              <TramRibbon height="h-1.5" shimmer />
               <div className="p-6 space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-ink/15">
-                  <h3 className="font-serif text-lg font-semibold text-ink uppercase">
+                <div className="flex items-center justify-between pb-3 border-b border-ink/[0.07]">
+                  <h3 className="font-serif text-lg font-semibold text-ink">
                     Món đã chọn ({totalCount})
                   </h3>
                   <button
                     type="button"
                     onClick={clearCart}
-                    className="text-xs font-bold text-muted hover:text-[#A1373B] transition-colors flex items-center gap-1"
+                    className="text-xs font-semibold text-muted hover:text-[#A1373B] transition-colors flex items-center gap-1"
                   >
                     <Trash weight="duotone" className="w-3.5 h-3.5" />
                     <span>Xóa tất cả</span>
                   </button>
                 </div>
 
-                <div className="divide-y divide-ink/10 space-y-3">
+                <div className="divide-y divide-ink/[0.07] space-y-3">
                   {items.map((item) => (
                     <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-4">
                       <img
@@ -228,11 +228,11 @@ export default function CartPage() {
                         width={80}
                         height={80}
                         decoding="async"
-                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-ink/20 bg-paper shrink-0"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-[18px] object-cover bg-paper shrink-0"
                       />
 
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-bold text-ink text-base leading-snug truncate">
+                        <h4 className="font-semibold text-ink text-base leading-snug truncate">
                           {item.name}
                         </h4>
                         {item.subCategory && (
@@ -245,22 +245,22 @@ export default function CartPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center border-2 border-ink rounded-xl bg-paper overflow-hidden">
+                      <div className="flex items-center border border-ink/10 rounded-full bg-paper/80 px-1 py-0.5 overflow-hidden">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, -1)}
-                          className="p-1.5 hover:bg-ink/10 text-ink transition-colors"
+                          className="p-1.5 rounded-full hover:bg-white text-ink transition-colors"
                           aria-label="Giảm số lượng"
                         >
                           <Minus weight="bold" className="w-3.5 h-3.5" />
                         </button>
-                        <span className="px-3 text-xs font-bold text-ink min-w-[28px] text-center">
+                        <span className="px-2.5 text-xs font-bold text-ink min-w-[26px] text-center">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, 1)}
-                          className="p-1.5 hover:bg-ink/10 text-ink transition-colors"
+                          className="p-1.5 rounded-full hover:bg-white text-ink transition-colors"
                           aria-label="Tăng số lượng"
                         >
                           <Plus weight="bold" className="w-3.5 h-3.5" />
@@ -280,7 +280,7 @@ export default function CartPage() {
                   ))}
                 </div>
 
-                <div className="pt-4 border-t border-ink/15 flex items-center justify-between text-base font-bold text-ink">
+                <div className="pt-4 border-t border-ink/[0.07] flex items-center justify-between text-base font-bold text-ink">
                   <span>Tạm tính ({totalCount} phần):</span>
                   <span className="font-serif text-2xl font-bold text-[#A1373B]">
                     {formatVND(totalAmount)}
@@ -289,7 +289,7 @@ export default function CartPage() {
               </div>
             </div>
 
-            <div className="bg-[#FDF4E3] rounded-2xl border border-ink/25 p-4 text-xs font-semibold text-ink/85 space-y-2">
+            <div className="bg-[#FDF4E3]/80 rounded-[24px] border border-[#EC9D38]/25 p-4 text-xs font-semibold text-ink/85 space-y-2">
               <p className="flex items-center gap-2">
                 <Moped weight="duotone" className="w-4 h-4 text-[#2C6779] shrink-0" />
                 <span>Giao hàng nhanh nội thành Đà Lạt trong vòng 20 – 40 phút.</span>
@@ -308,15 +308,15 @@ export default function CartPage() {
 
           {/* RIGHT: Customer Form & Payment (5 cols) */}
           <div className="lg:col-span-5">
-            <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram-card overflow-hidden">
-              <TramRibbon height="h-1" />
+            <div className="bg-paper-card rounded-[32px] border border-ink/[0.07] soft-shadow-warm overflow-hidden">
+              <TramRibbon height="h-1.5" shimmer />
               <div className="p-6 space-y-6">
-                <h3 className="font-serif text-xl font-semibold text-ink uppercase border-b border-ink/15 pb-3">
+                <h3 className="font-serif text-xl font-semibold text-ink border-b border-ink/[0.07] pb-3">
                   Thông Tin Nhận Hàng
                 </h3>
 
                 {errorMessage && (
-                  <div className="p-3.5 rounded-xl bg-[#FAECEC] border border-[#A1373B]/40 text-[#7E2930] text-xs font-bold flex items-center gap-2">
+                  <div className="p-3.5 rounded-2xl bg-[#FAECEC] border border-[#A1373B]/30 text-[#7E2930] text-xs font-semibold flex items-center gap-2">
                     <WarningCircle weight="duotone" className="w-4 h-4 shrink-0" />
                     <span>{errorMessage}</span>
                   </div>
@@ -324,7 +324,7 @@ export default function CartPage() {
 
                 <form onSubmit={handleSubmitOrder} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
                       Họ và tên <span className="text-[#A1373B]">*</span>
                     </label>
                     <div className="relative">
@@ -334,14 +334,14 @@ export default function CartPage() {
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="Ví dụ: Nguyễn Văn A"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-semibold text-ink outline-none transition-colors"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-paper/75 border border-ink/15 focus:border-[#2C6779] focus:bg-white text-sm font-medium text-ink outline-none transition-colors"
                       />
                       <User weight="duotone" className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
                       Số điện thoại nhận hàng <span className="text-[#A1373B]">*</span>
                     </label>
                     <div className="relative">
@@ -351,14 +351,14 @@ export default function CartPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="Ví dụ: 0912 345 678"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-semibold text-ink outline-none transition-colors"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-paper/75 border border-ink/15 focus:border-[#2C6779] focus:bg-white text-sm font-medium text-ink outline-none transition-colors"
                       />
                       <PhoneCall weight="duotone" className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
                       Địa chỉ giao hàng (hoặc ghi &ldquo;Lấy tại quán&rdquo;)
                     </label>
                     <div className="relative">
@@ -367,14 +367,14 @@ export default function CartPage() {
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
                         placeholder="Số nhà, tên đường hoặc khách sạn..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-semibold text-ink outline-none transition-colors"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-paper/75 border border-ink/15 focus:border-[#2C6779] focus:bg-white text-sm font-medium text-ink outline-none transition-colors"
                       />
                       <MapPin weight="duotone" className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
                       Ghi chú đơn hàng (tuỳ chọn)
                     </label>
                     <div className="relative">
@@ -383,7 +383,7 @@ export default function CartPage() {
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         placeholder="Ít ngọt, nhiều đá, giao lúc 20h..."
-                        className="w-full pl-10 pr-4 py-2 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-semibold text-ink outline-none transition-colors resize-none"
+                        className="w-full pl-10 pr-4 py-2 rounded-2xl bg-paper/75 border border-ink/15 focus:border-[#2C6779] focus:bg-white text-sm font-medium text-ink outline-none transition-colors resize-none"
                       />
                       <NotePencil weight="duotone" className="w-4 h-4 text-ink/60 absolute left-3.5 top-3" />
                     </div>
@@ -391,17 +391,17 @@ export default function CartPage() {
 
                   {/* Payment Methods */}
                   <div className="pt-2">
-                    <label className="block text-xs font-bold uppercase text-ink mb-2">
+                    <label className="block text-xs font-semibold text-ink mb-2">
                       Hình thức thanh toán
                     </label>
                     <div className="space-y-2">
                       {paymentSettings.enableVietQR && (
                         <label
                           onClick={() => setPaymentMethod("VIETQR")}
-                          className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
+                          className={`flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors ${
                             paymentMethod === "VIETQR"
-                              ? "border-ink bg-[#FDF4E3] shadow-xs"
-                              : "border-ink/15 bg-paper-card hover:bg-paper"
+                              ? "border-[#2C6779]/50 bg-[#FDF4E3]/90 soft-shadow-warm"
+                              : "border-ink/10 bg-paper-card hover:bg-paper/60"
                           }`}
                         >
                           <input
@@ -413,7 +413,7 @@ export default function CartPage() {
                           />
                           <QrCode weight="duotone" className="w-5 h-5 text-[#2C6779] shrink-0" />
                           <div className="flex-1">
-                            <div className="text-xs font-bold uppercase text-ink">
+                            <div className="text-xs font-bold text-ink">
                               Quét mã VietQR (Tự động điền tiền)
                             </div>
                             <div className="text-[11px] text-muted">
@@ -429,10 +429,10 @@ export default function CartPage() {
                       {paymentSettings.enableCOD && (
                         <label
                           onClick={() => setPaymentMethod("COD")}
-                          className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
+                          className={`flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors ${
                             paymentMethod === "COD"
-                              ? "border-ink bg-[#FDF4E3] shadow-xs"
-                              : "border-ink/15 bg-paper-card hover:bg-paper"
+                              ? "border-[#2C6779]/50 bg-[#FDF4E3]/90 soft-shadow-warm"
+                              : "border-ink/10 bg-paper-card hover:bg-paper/60"
                           }`}
                         >
                           <input
@@ -444,7 +444,7 @@ export default function CartPage() {
                           />
                           <Money weight="duotone" className="w-5 h-5 text-[#EC9D38] shrink-0" />
                           <div className="flex-1">
-                            <div className="text-xs font-bold uppercase text-ink">
+                            <div className="text-xs font-bold text-ink">
                               Tiền mặt khi nhận hàng (COD)
                             </div>
                             <div className="text-[11px] text-muted">
@@ -457,10 +457,10 @@ export default function CartPage() {
                       {paymentSettings.enableZalo && (
                         <label
                           onClick={() => setPaymentMethod("ZALO")}
-                          className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
+                          className={`flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors ${
                             paymentMethod === "ZALO"
-                              ? "border-ink bg-[#FDF4E3] shadow-xs"
-                              : "border-ink/15 bg-paper-card hover:bg-paper"
+                              ? "border-[#2C6779]/50 bg-[#FDF4E3]/90 soft-shadow-warm"
+                              : "border-ink/10 bg-paper-card hover:bg-paper/60"
                           }`}
                         >
                           <input
@@ -472,7 +472,7 @@ export default function CartPage() {
                           />
                           <BrandIcon name="zalo" className="w-5 h-5" />
                           <div className="flex-1">
-                            <div className="text-xs font-bold uppercase text-ink">
+                            <div className="text-xs font-bold text-ink">
                               Xác nhận &amp; Gửi tin nhắn qua Zalo Trạm
                             </div>
                             <div className="text-[11px] text-muted">
@@ -485,10 +485,10 @@ export default function CartPage() {
                       {paymentSettings.enableMessenger && (
                         <label
                           onClick={() => setPaymentMethod("MESSENGER")}
-                          className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
+                          className={`flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors ${
                             paymentMethod === "MESSENGER"
-                              ? "border-ink bg-[#FDF4E3] shadow-xs"
-                              : "border-ink/15 bg-paper-card hover:bg-paper"
+                              ? "border-[#2C6779]/50 bg-[#FDF4E3]/90 soft-shadow-warm"
+                              : "border-ink/10 bg-paper-card hover:bg-paper/60"
                           }`}
                         >
                           <input
@@ -500,7 +500,7 @@ export default function CartPage() {
                           />
                           <BrandIcon name="messenger" className="w-5 h-5" />
                           <div className="flex-1">
-                            <div className="text-xs font-bold uppercase text-ink">
+                            <div className="text-xs font-bold text-ink">
                               Xác nhận &amp; Gửi qua Messenger Facebook
                             </div>
                             <div className="text-[11px] text-muted">
@@ -516,7 +516,7 @@ export default function CartPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="btn-tactile w-full py-4 bg-[#A1373B] hover:bg-[#7E2930] text-white font-bold text-sm uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="btn-tactile sheen-surface w-full py-4 bg-[#A1373B] hover:bg-[#7E2930] text-white font-semibold text-sm rounded-full soft-shadow-warm flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {isSubmitting ? (
                         <span>Đang xử lý đơn hàng...</span>

@@ -157,10 +157,10 @@ function RecommendedProductCard({
       <button
         type="button"
         onClick={handleClick}
-        className={`btn-tactile shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-ink text-[11px] font-bold transition-colors ${
+        className={`btn-tactile shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${
           added
             ? "bg-[#2C6779] text-white"
-            : "bg-[#EC9D38] hover:bg-[#D1821F] text-ink shadow-[0_2px_0_#181C1F]"
+            : "bg-[#EC9D38] hover:bg-[#D1821F] text-ink soft-shadow-warm"
         }`}
       >
         {added ? (
@@ -222,7 +222,7 @@ function InlineOrderConfirmationCard({
     };
 
     return (
-      <div className="bg-[#FDF4E3] border-2 border-ink rounded-2xl p-3.5 space-y-3">
+      <div className="bg-[#FDF4E3]/90 border border-[#EC9D38]/35 rounded-[22px] p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-ink/15">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[#2C6779]">
             <Check weight="bold" className="w-4 h-4 shrink-0" />
@@ -305,7 +305,7 @@ function InlineOrderConfirmationCard({
 
         <Link
           href={`/order/${confirmedOrder.orderCode}`}
-          className="btn-tactile w-full py-2.5 px-3 bg-[#2C6779] hover:bg-[#1E4B59] text-white text-xs font-bold rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-1.5 transition-colors"
+          className="btn-tactile sheen-surface w-full py-2.5 px-3 bg-[#2C6779] hover:bg-[#1E4B59] text-white text-xs font-semibold rounded-full soft-shadow-warm flex items-center justify-center gap-1.5 transition-colors"
         >
           <span>Theo dõi đơn hàng</span>
           <ArrowRight weight="bold" className="w-3.5 h-3.5" />
@@ -395,7 +395,7 @@ function InlineOrderConfirmationCard({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#FDF4E3] border-2 border-ink rounded-2xl p-3.5 space-y-3"
+      className="bg-[#FDF4E3]/90 border border-[#EC9D38]/35 rounded-[22px] p-3.5 space-y-3"
     >
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-ink/15">
         <div className="flex items-center gap-1.5">
@@ -578,7 +578,7 @@ function InlineOrderConfirmationCard({
       <button
         type="submit"
         disabled={submitting || draft.items.length === 0}
-        className="btn-tactile w-full py-2.5 px-3 bg-[#A1373B] hover:bg-[#7E2930] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-1.5 transition-colors"
+        className="btn-tactile sheen-surface w-full py-2.5 px-3 bg-[#A1373B] hover:bg-[#7E2930] disabled:opacity-50 text-white text-xs font-semibold rounded-full soft-shadow-warm flex items-center justify-center gap-1.5 transition-colors"
       >
         {submitting ? (
           <>
@@ -905,8 +905,8 @@ export default function AiChatWidget() {
           <button
             type="button"
             onClick={handleOpen}
-            aria-label="Mở Trợ lý AI Trạm Đà Lạt"
-            className="btn-tactile relative flex items-center gap-2.5 px-4 py-3 bg-[#2C6779] hover:bg-[#1E4B59] text-white rounded-full border-2 border-ink shadow-[0_4px_0_#181C1F] transition-colors"
+            aria-label="Mở Trợ lý AI Trạm"
+            className="btn-tactile sheen-surface relative flex items-center gap-2.5 px-4 py-3 bg-[#2C6779] hover:bg-[#1E4B59] text-white rounded-full soft-shadow-elevated transition-colors"
           >
             <span
               className="h-2.5 w-2.5 rounded-full bg-[#EC9D38]"
@@ -946,12 +946,12 @@ export default function AiChatWidget() {
             }
             role="dialog"
             aria-label={assistantName}
-            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(620px,82vh)] bg-paper rounded-3xl border-2 border-ink shadow-tram flex flex-col overflow-hidden"
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(620px,82vh)] bg-paper rounded-[32px] border border-ink/10 soft-shadow-elevated flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <header className="px-4 py-3 bg-[#FDF4E3] flex items-center justify-between gap-2 shrink-0">
+            <header className="px-4 py-3 bg-[#FDF4E3]/90 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#2C6779] text-white border border-ink flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#2C6779] text-white flex items-center justify-center shrink-0">
                   <Robot weight="duotone" className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -1083,7 +1083,7 @@ export default function AiChatWidget() {
                               onClick={() =>
                                 handleQuickAddBatch(msg.id, msg.cartAdditions!)
                               }
-                              className="btn-tactile inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EC9D38] hover:bg-[#D1821F] text-ink border border-ink text-[11px] font-bold shadow-[0_2px_0_#181C1F] transition-colors"
+                              className="btn-tactile inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#EC9D38] hover:bg-[#D1821F] text-ink text-[11px] font-semibold soft-shadow-warm transition-colors"
                             >
                               {addedBatchId === msg.id ? (
                                 <>
@@ -1104,7 +1104,7 @@ export default function AiChatWidget() {
                                 onClick={() =>
                                   handleOpenOrderFromAdditions(msg.id)
                                 }
-                                className="btn-tactile inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#A1373B] hover:bg-[#7E2930] text-white border border-ink text-[11px] font-bold shadow-[0_2px_0_#181C1F] transition-colors"
+                                className="btn-tactile inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#A1373B] hover:bg-[#7E2930] text-white text-[11px] font-semibold soft-shadow-warm transition-colors"
                               >
                                 <ShoppingBagOpen
                                   weight="duotone"
@@ -1174,7 +1174,7 @@ export default function AiChatWidget() {
             </div>
 
             {/* Quick Checkout From Cart Pill + Input Bar */}
-            <div className="border-t-2 border-ink bg-paper-card p-3 space-y-2 shrink-0">
+            <div className="border-t border-ink/[0.08] bg-paper-card p-3 space-y-2 shrink-0">
               {totalCartCount > 0 && (
                 <div className="flex items-center justify-between gap-2">
                   <button
@@ -1215,13 +1215,13 @@ export default function AiChatWidget() {
                   disabled={isSending}
                   placeholder="Hỏi món ngon hoặc nhắn đặt đơn..."
                   aria-label="Nhập tin nhắn cho Trợ lý AI"
-                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-paper text-ink placeholder:text-muted/80 text-xs border border-ink/25 focus:border-ink focus:outline-none disabled:opacity-60 transition-colors"
+                  className="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-paper/75 text-ink placeholder:text-muted/80 text-xs border border-ink/15 focus:border-[#2C6779] focus:outline-none disabled:opacity-60 transition-colors"
                 />
                 <button
                   type="submit"
                   disabled={isSending || !inputValue.trim()}
                   aria-label="Gửi tin nhắn"
-                  className="btn-tactile shrink-0 p-2.5 rounded-xl bg-[#2C6779] hover:bg-[#1E4B59] disabled:opacity-50 text-white border-2 border-ink shadow-[0_2px_0_#181C1F] transition-colors"
+                  className="btn-tactile shrink-0 p-2.5 rounded-full bg-[#2C6779] hover:bg-[#1E4B59] disabled:opacity-50 text-white soft-shadow-warm transition-colors"
                 >
                   {isSending ? (
                     <SpinnerGap weight="bold" className="w-4 h-4 animate-spin" />

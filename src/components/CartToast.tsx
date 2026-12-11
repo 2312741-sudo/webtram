@@ -32,9 +32,9 @@ export default function CartToast() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.96 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-24 right-4 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] bg-paper-card border-2 border-ink rounded-2xl overflow-hidden shadow-tram"
+          className="fixed bottom-24 right-4 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] bg-paper-card/95 md:backdrop-blur-md border border-ink/[0.08] rounded-[24px] overflow-hidden soft-shadow-elevated"
         >
-          <TramRibbon height="h-1" />
+          <TramRibbon height="h-1" shimmer />
           <div className="p-3.5">
             <div className="flex items-start gap-3">
               <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-ink/25 bg-paper shrink-0">
@@ -84,7 +84,7 @@ export default function CartToast() {
                   hideToast();
                   setIsOpen(true);
                 }}
-                className="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#EC9D38] hover:bg-[#D1821F] text-ink font-bold text-xs rounded-lg border border-ink shadow-[0_2px_0_#181C1F]"
+                className="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#EC9D38] hover:bg-[#D1821F] text-ink font-semibold text-xs rounded-full soft-shadow-warm"
               >
                 <ShoppingBagOpen weight="duotone" className="w-3.5 h-3.5" />
                 <span>Xem giỏ</span>

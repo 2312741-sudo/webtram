@@ -84,8 +84,8 @@ export default function BranchShowcase() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left 5 cols: Color-coded interactive directory */}
-        <div className="lg:col-span-5 flex flex-col gap-3">
+        {/* Left 5 cols: Soft color-coded interactive directory */}
+        <div className="lg:col-span-5 flex flex-col gap-3.5">
           {BRANCHES.map((branch, idx) => {
             const isSelected = idx === selectedIdx;
             return (
@@ -93,24 +93,31 @@ export default function BranchShowcase() {
                 key={branch.id}
                 type="button"
                 onClick={() => setSelectedIdx(idx)}
-                className={`relative text-left p-5 rounded-2xl border transition-colors duration-150 overflow-hidden ${
+                className={`sheen-surface relative text-left p-5 rounded-[28px] border transition-all duration-200 overflow-hidden ${
                   isSelected
-                    ? "bg-paper-card border-ink shadow-tram-card"
-                    : "bg-paper-card/65 border-ink/15 hover:border-ink/40 hover:bg-paper-card"
+                    ? "bg-paper-card border-ink/15 soft-shadow-elevated"
+                    : "bg-paper-card/75 border-ink/[0.07] hover:border-ink/15 hover:bg-paper-card soft-shadow-warm"
                 }`}
               >
                 <span
-                  className="absolute left-0 top-0 bottom-0 w-1.5"
-                  style={{ backgroundColor: branch.accentHex }}
+                  className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full opacity-30"
+                  style={{
+                    background: `radial-gradient(circle, ${branch.accentHex} 0%, transparent 70%)`,
+                  }}
                   aria-hidden="true"
                 />
-                <div className="pl-2.5 space-y-1.5">
+                <div className="relative space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-serif text-xl font-semibold text-ink">
-                      {branch.name}
+                    <span className="inline-flex items-center gap-2 font-serif text-xl font-semibold text-ink">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: branch.accentHex }}
+                        aria-hidden="true"
+                      />
+                      <span>{branch.name}</span>
                     </span>
                     <span
-                      className="text-[11px] font-bold px-2.5 py-0.5 rounded-md"
+                      className="text-[11px] font-bold px-3 py-1 rounded-full"
                       style={{
                         backgroundColor: branch.softBg,
                         color: branch.textDark,
@@ -119,10 +126,10 @@ export default function BranchShowcase() {
                       {branch.hours}
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-muted uppercase tracking-wide">
+                  <div className="text-xs font-semibold text-muted uppercase tracking-wide pl-4">
                     {branch.tag}
                   </div>
-                  <div className="text-xs font-semibold text-ink/85 flex items-start gap-1.5 pt-0.5">
+                  <div className="text-xs font-medium text-ink/80 flex items-start gap-1.5 pt-0.5 pl-4">
                     <MapPin weight="duotone" className="w-4 h-4 shrink-0 mt-0.5" style={{ color: branch.accentHex }} />
                     <span>{branch.address}</span>
                   </div>
@@ -141,9 +148,9 @@ export default function BranchShowcase() {
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden grid grid-cols-1 sm:grid-cols-12"
+              className="h-full bg-paper-card rounded-[32px] border border-ink/[0.07] soft-shadow-elevated overflow-hidden grid grid-cols-1 sm:grid-cols-12 p-3 gap-4"
             >
-              <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto bg-paper overflow-hidden border-b-2 sm:border-b-0 sm:border-r-2 border-ink">
+              <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto bg-paper rounded-[24px] overflow-hidden">
                 <img
                   src={getOptimizedImageSrc(active.image)}
                   alt={active.name}
@@ -155,11 +162,11 @@ export default function BranchShowcase() {
                 />
               </div>
 
-              <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5">
+              <div className="sm:col-span-7 p-3 sm:p-5 flex flex-col justify-between gap-5">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg"
+                      className="text-xs font-bold px-3 py-1 rounded-full"
                       style={{
                         backgroundColor: active.softBg,
                         color: active.textDark,
@@ -167,7 +174,7 @@ export default function BranchShowcase() {
                     >
                       {active.tag}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2C6779]">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2C6779]">
                       <Clock weight="duotone" className="w-4 h-4" />
                       <span>Mở hàng ngày</span>
                     </span>
@@ -182,12 +189,12 @@ export default function BranchShowcase() {
                     </h3>
                   </div>
 
-                  <div className="flex items-start gap-2 text-sm font-semibold text-ink">
+                  <div className="flex items-start gap-2 text-sm font-medium text-ink/90">
                     <MapPin weight="duotone" className="w-4 h-4 shrink-0 mt-1" style={{ color: active.accentHex }} />
                     <span>{active.address}</span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-ink/75 leading-relaxed bg-paper p-3.5 rounded-xl border border-ink/10">
+                  <p className="text-xs sm:text-sm text-ink/75 leading-relaxed bg-paper/75 p-4 rounded-[20px]">
                     {active.highlight}
                   </p>
                 </div>
@@ -196,11 +203,11 @@ export default function BranchShowcase() {
                   href={active.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-tactile w-full py-3 px-4 bg-paper hover:bg-paper-ink text-ink font-bold text-xs uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-2.5"
+                  className="btn-tactile sheen-surface w-full py-3.5 px-5 bg-ink hover:bg-ink-soft text-paper-card font-semibold text-xs sm:text-sm rounded-full soft-shadow-warm flex items-center justify-center gap-2.5"
                 >
                   <BrandIcon name="google-maps" className="w-4 h-4" />
                   <span>Mở Google Maps chỉ đường</span>
-                  <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-muted" />
+                  <ArrowUpRight weight="bold" className="w-3.5 h-3.5 opacity-80" />
                 </a>
               </div>
             </motion.div>

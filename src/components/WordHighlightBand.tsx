@@ -125,10 +125,15 @@ export default function WordHighlightBand() {
       className="max-w-[1200px] mx-auto px-5 sm:px-8"
       aria-labelledby="philosophy-heading"
     >
-      <div className="bg-[#16262C] text-[#F6F0E4] rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
-        <TramRibbon height="h-1.5" />
+      <div className="relative bg-[#16262C] text-[#F6F0E4] rounded-[32px] border border-white/10 soft-shadow-elevated overflow-hidden">
+        <TramRibbon height="h-1.5" shimmer />
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(236,157,56,0.16) 0%, transparent 70%)" }}
+          aria-hidden="true"
+        />
 
-        <div className="p-7 sm:p-12 lg:p-14 space-y-7">
+        <div className="relative p-7 sm:p-12 lg:p-14 space-y-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs font-bold uppercase tracking-widest text-[#EC9D38]">
               Triết lý phục vụ của Trạm
@@ -162,7 +167,7 @@ export default function WordHighlightBand() {
           <div className="pt-2 flex flex-wrap items-center gap-3.5">
             <Link
               href="/contact"
-              className="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 bg-[#A1373B] hover:bg-[#7E2930] text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-white/20"
+              className="btn-tactile sheen-surface inline-flex items-center gap-2 px-6 py-3.5 bg-[#A1373B] hover:bg-[#7E2930] text-white font-semibold text-xs sm:text-sm rounded-full border border-white/15"
             >
               <span>Liên hệ với Trạm</span>
               <ArrowRight weight="bold" className="w-4 h-4" />
@@ -170,14 +175,14 @@ export default function WordHighlightBand() {
 
             <Link
               href="/hours"
-              className="btn-tactile inline-flex items-center gap-2 px-5 py-3.5 bg-[#2C6779] hover:bg-[#1E4B59] text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-white/15"
+              className="btn-tactile inline-flex items-center gap-2 px-5 py-3.5 bg-[#2C6779] hover:bg-[#1E4B59] text-white font-semibold text-xs sm:text-sm rounded-full border border-white/15"
             >
               <span>Xem bản đồ 3 trạm</span>
             </Link>
           </div>
         </div>
 
-        <TramRibbon height="h-1.5" />
+        <TramRibbon height="h-1.5" shimmer />
       </div>
     </section>
   );

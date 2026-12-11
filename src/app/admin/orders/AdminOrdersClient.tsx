@@ -280,7 +280,7 @@ export default function AdminOrdersClient({
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
-  <title>Bill #${escapeHtml(order.orderCode)} - Trạm Đà Lạt</title>
+  <title>Bill #${escapeHtml(order.orderCode)} - Trạm</title>
   <style>
     @page { size: 80mm auto; margin: 4mm; }
     * { box-sizing: border-box; }
@@ -302,7 +302,7 @@ export default function AdminOrdersClient({
 </head>
 <body>
   <div class="center">
-    <div style="font-size:16px;font-weight:800;letter-spacing:0.5px;">TRẠM ĐÀ LẠT</div>
+    <div style="font-size:16px;font-weight:800;letter-spacing:0.5px;">TRẠM</div>
     <div style="font-size:11px;">Trạm Chanh • Trạm Sữa • Trạm Bánh</div>
     <div style="font-size:11px;">Giờ mở cửa: 19:00 – 24:00 • Hotline: 0941 668 405</div>
   </div>
@@ -327,7 +327,7 @@ export default function AdminOrdersClient({
   </div>
   <div class="line"></div>
   <div class="center" style="font-size:11px;margin-top:6px;">
-    Cảm ơn bạn đã ủng hộ Trạm Đà Lạt!
+    Cảm ơn bạn đã ủng hộ Trạm!
   </div>
   <script>
     window.onload = function() {

@@ -55,22 +55,22 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 360, damping: 34 }}
-            className="relative w-full max-w-md bg-paper h-full shadow-2xl flex flex-col z-10 border-l-2 border-ink"
+            className="relative w-full max-w-md bg-paper h-full soft-shadow-elevated flex flex-col z-10 border-l border-ink/10"
             role="dialog"
             aria-modal="true"
             aria-label="Giỏ hàng"
           >
             {/* Header */}
-            <div className="p-5 bg-[#FDF4E3] flex items-center justify-between">
+            <div className="p-5 bg-[#FDF4E3]/80 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-ink text-[#EC9D38] rounded-xl">
+                <div className="p-2.5 bg-ink text-[#EC9D38] rounded-full">
                   <ShoppingBagOpen weight="duotone" className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="font-serif text-lg font-semibold text-ink uppercase leading-none">
+                  <h2 className="font-serif text-lg font-semibold text-ink leading-none">
                     Giỏ hàng của bạn
                   </h2>
-                  <span className="text-[11px] font-semibold text-muted">
+                  <span className="text-[11px] font-medium text-muted">
                     {totalCount} phần món được chọn
                   </span>
                 </div>
@@ -78,13 +78,13 @@ export default function CartDrawer() {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-2 text-ink hover:text-[#A1373B] rounded-xl hover:bg-ink/10 transition-colors border border-ink/20"
+                className="p-2 text-ink hover:text-[#A1373B] rounded-full hover:bg-ink/10 transition-colors border border-ink/10 bg-paper-card"
                 aria-label="Đóng giỏ hàng"
               >
                 <X weight="bold" className="w-4 h-4" />
               </button>
             </div>
-            <TramRibbon height="h-1" />
+            <TramRibbon height="h-1" shimmer />
 
             {/* Item List */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -102,7 +102,7 @@ export default function CartDrawer() {
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="btn-tactile px-5 py-2.5 bg-[#A1373B] text-white text-xs font-bold uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] hover:bg-[#7E2930]"
+                    className="btn-tactile sheen-surface px-6 py-3 bg-[#A1373B] text-white text-xs font-semibold rounded-full soft-shadow-warm hover:bg-[#7E2930]"
                   >
                     Khám Phá Thực Đơn
                   </button>
@@ -115,7 +115,7 @@ export default function CartDrawer() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="flex items-center gap-3.5 p-3 bg-paper-card rounded-2xl border border-ink/20 shadow-xs"
+                    className="flex items-center gap-3.5 p-3 bg-paper-card rounded-[24px] border border-ink/[0.07] soft-shadow-warm"
                   >
                     <img
                       src={getOptimizedImageSrc(item.image)}
@@ -123,10 +123,10 @@ export default function CartDrawer() {
                       width={64}
                       height={64}
                       decoding="async"
-                      className="w-16 h-16 rounded-xl object-cover border border-ink/15 bg-paper shrink-0"
+                      className="w-16 h-16 rounded-[18px] object-cover bg-paper shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-ink text-sm truncate leading-snug">
+                      <h4 className="font-semibold text-ink text-sm truncate leading-snug">
                         {item.name}
                       </h4>
                       {item.subCategory && (
@@ -140,7 +140,7 @@ export default function CartDrawer() {
                     </div>
 
                     <div className="flex flex-col items-end gap-1.5">
-                      <div className="flex items-center border-2 border-ink rounded-lg bg-paper overflow-hidden">
+                      <div className="flex items-center border border-ink/10 rounded-full bg-paper/80 px-1 py-0.5 overflow-hidden">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, -1)}
@@ -177,7 +177,7 @@ export default function CartDrawer() {
 
             {/* Footer / Summary */}
             {items.length > 0 && (
-              <div className="p-5 border-t-2 border-ink bg-paper-card space-y-4">
+              <div className="p-5 border-t border-ink/[0.08] bg-paper-card space-y-4">
                 <div className="flex justify-between items-center text-sm font-bold text-ink">
                   <span>Tổng tiền ({totalCount} phần):</span>
                   <span className="font-serif text-2xl font-bold text-[#A1373B]">
@@ -189,7 +189,7 @@ export default function CartDrawer() {
                   <Link
                     href="/cart"
                     onClick={() => setIsOpen(false)}
-                    className="btn-tactile w-full py-3.5 px-4 bg-[#A1373B] hover:bg-[#7E2930] text-white font-bold text-sm rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-2 uppercase tracking-wider"
+                    className="btn-tactile sheen-surface w-full py-3.5 px-5 bg-[#A1373B] hover:bg-[#7E2930] text-white font-semibold text-sm rounded-full soft-shadow-warm flex items-center justify-center gap-2"
                   >
                     <span>Tiến hành đặt hàng</span>
                     <ArrowRight weight="bold" className="w-4 h-4" />

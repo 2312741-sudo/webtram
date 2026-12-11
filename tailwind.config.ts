@@ -59,9 +59,9 @@ const config: Config = {
         tram: "18px",
       },
       boxShadow: {
-        tram: "0 12px 32px rgba(24, 28, 31, 0.10), 0 2px 8px rgba(24, 28, 31, 0.06)",
-        "tram-card": "0 8px 24px rgba(24, 28, 31, 0.08)",
-        "tram-hard": "0 3px 0 #181C1F",
+        tram: "0 24px 60px -22px rgba(24, 28, 31, 0.14), 0 6px 18px -6px rgba(24, 28, 31, 0.06)",
+        "tram-card": "0 16px 40px -18px rgba(24, 28, 31, 0.11), 0 4px 12px -4px rgba(24, 28, 31, 0.05)",
+        "tram-hard": "0 8px 22px -8px rgba(24, 28, 31, 0.16)",
       },
     },
   },

@@ -584,7 +584,7 @@ export default function AdminAiClient({
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#A1373B] tracking-wider">
               <Robot weight="duotone" className="w-4 h-4" />
-              <span>AI Studio • Trạm Đà Lạt</span>
+              <span>AI Studio • Trạm</span>
             </div>
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
               Huấn Luyện & Cấu Hình Trợ Lý AI
@@ -742,7 +742,7 @@ export default function AdminAiClient({
                   onChange={(e) =>
                     setConfig((prev) => ({ ...prev, assistantName: e.target.value }))
                   }
-                  placeholder="Ví dụ: Trợ lý Trạm Đà Lạt"
+                  placeholder="Ví dụ: Trợ lý Trạm"
                   className="w-full px-4 py-2.5 rounded-xl border-2 border-ink bg-paper text-sm font-semibold text-ink focus:outline-none focus:border-[#2C6779]"
                 />
               </div>
@@ -1410,7 +1410,7 @@ export default function AdminAiClient({
                 </div>
                 <div className="max-w-[88%] space-y-1.5">
                   <div className="px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-paper-card border border-ink/20 text-xs sm:text-sm text-ink leading-relaxed shadow-sm">
-                    {config.welcomeMessage || "Chào bạn! Trạm Đà Lạt có thể giúp gì cho bạn?"}
+                    {config.welcomeMessage || "Chào bạn! Trạm có thể giúp gì cho bạn?"}
                   </div>
                   <div className="text-[10px] font-bold uppercase text-muted px-1">
                     Lời chào mở đầu (Bản nháp)

@@ -31,9 +31,9 @@ export default function FloatingSpeedDial() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.96 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-20 mb-3 w-72 bg-paper border-2 border-ink rounded-2xl overflow-hidden shadow-tram"
+              className="relative z-20 mb-3 w-72 bg-paper-card/95 md:backdrop-blur-md border border-ink/[0.08] rounded-[28px] overflow-hidden soft-shadow-elevated"
             >
-              <TramRibbon height="h-1" />
+              <TramRibbon height="h-1" shimmer />
 
               <div className="p-4 space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-ink/15">
@@ -138,7 +138,7 @@ export default function FloatingSpeedDial() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="btn-tactile relative flex items-center gap-2.5 px-4 py-3 bg-[#A1373B] hover:bg-[#7E2930] text-white rounded-full border-2 border-ink shadow-[0_4px_0_#181C1F]"
+        className="btn-tactile sheen-surface relative flex items-center gap-2.5 px-4 py-3 bg-[#A1373B] hover:bg-[#7E2930] text-white rounded-full soft-shadow-elevated"
         aria-label="Hỗ trợ & Liên hệ Trạm"
       >
         <span className="h-2.5 w-2.5 rounded-full bg-[#EC9D38]" aria-hidden="true" />

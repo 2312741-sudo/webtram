@@ -14,8 +14,8 @@ import TramRibbon from "./TramRibbon";
 
 export default function Footer() {
   return (
-    <footer className="bg-ink text-paper">
-      <TramRibbon height="h-1.5" />
+    <footer className="bg-ink text-paper mt-10">
+      <TramRibbon height="h-1.5" shimmer />
 
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 pt-12 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-9 pb-10 border-b border-white/10">
@@ -29,14 +29,14 @@ export default function Footer() {
                 height={44}
                 loading="lazy"
                 decoding="async"
-                className="w-11 h-11 rounded-xl border border-white/25 object-cover"
+                className="w-11 h-11 rounded-full ring-1 ring-white/20 object-cover"
               />
               <div>
-                <span className="font-serif text-2xl font-bold tracking-wide text-[#EC9D38] uppercase block leading-none">
+                <span className="font-serif text-2xl font-semibold tracking-wide text-[#EC9D38] block leading-none">
                   Trạm
                 </span>
                 <span className="text-[11px] text-paper/65 font-medium mt-1 block">
-                  Đà Lạt • 19:00 – 24:00
+                  19:00 – 24:00 mỗi tối · Đà Lạt
                 </span>
               </div>
             </div>
@@ -48,7 +48,7 @@ export default function Footer() {
                 href={process.env.NEXT_PUBLIC_ZALO_URL || "https://zalo.me/0941668405"}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-tactile inline-flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white rounded-xl text-xs font-bold"
+                className="btn-tactile inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white rounded-full text-xs font-semibold"
               >
                 <BrandIcon name="zalo" className="w-4 h-4" />
                 <span>Zalo Trạm</span>
@@ -60,7 +60,7 @@ export default function Footer() {
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="btn-tactile inline-flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white rounded-xl text-xs font-bold"
+                className="btn-tactile inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white rounded-full text-xs font-semibold"
               >
                 <BrandIcon name="messenger" className="w-4 h-4" />
                 <span>Messenger</span>
@@ -69,7 +69,7 @@ export default function Footer() {
                 href={process.env.NEXT_PUBLIC_FACEBOOK_PAGE || "https://www.facebook.com/TramchanhDaLat"}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-tactile inline-flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white rounded-xl text-xs font-bold"
+                className="btn-tactile inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white rounded-full text-xs font-semibold"
               >
                 <BrandIcon name="facebook" className="w-4 h-4" />
                 <span>Fanpage</span>

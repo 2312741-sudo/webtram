@@ -295,7 +295,7 @@ function buildSystemPrompt({
     .filter(Boolean)
     .join("; ");
 
-  return `Bạn là "${config.assistantName}" của Trạm Đà Lạt.
+  return `Bạn là "${config.assistantName}" của Trạm.
 
 === TÍNH CÁCH & QUY TẮC ỨNG XỬ ===
 ${config.persona}
@@ -1009,7 +1009,7 @@ function runLocalFallbackAssistant({
   if (/\b(gio|may gio|mo cua|dong cua|khung gio)\b/.test(norm)) {
     return {
       reply:
-        "Trạm Đà Lạt mở cửa từ 19:00 đến 24:00 tất cả các ngày (Thứ 2 – Chủ Nhật, kể cả Lễ Tết) và nhận giao tận nơi nội thành trong 20–40 phút nhé!",
+        "Trạm mở cửa từ 19:00 đến 24:00 tất cả các ngày (Thứ 2 – Chủ Nhật, kể cả Lễ Tết) và nhận giao tận nơi nội thành Đà Lạt trong 20–40 phút nhé!",
       recommendedProducts: [],
       cartAdditions: [],
       orderDraft: null,

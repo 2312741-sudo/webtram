@@ -175,7 +175,7 @@ export default function AdminLoginPage() {
           <ArrowLeft weight="bold" className="w-4 h-4" />
           <span>Về trang chủ Trạm</span>
         </Link>
-        <span className="text-xs text-muted font-bold">Hệ Thống Trạm Đà Lạt</span>
+        <span className="text-xs text-muted font-bold">Hệ Thống Trạm</span>
       </div>
 
       <Suspense

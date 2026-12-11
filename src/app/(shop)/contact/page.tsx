@@ -42,15 +42,15 @@ export default function ContactPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         {/* Info Col (5 cols) — Petrol Teal #2C6779 Showcase */}
-        <div className="md:col-span-5 bg-[#2C6779] text-white rounded-3xl overflow-hidden shadow-tram border-2 border-ink">
-          <TramRibbon height="h-1.5" />
+        <div className="md:col-span-5 bg-[#2C6779] text-white rounded-[32px] overflow-hidden soft-shadow-elevated border border-white/10">
+          <TramRibbon height="h-1.5" shimmer />
           <div className="p-6 sm:p-8 space-y-6">
             <div>
-              <h2 className="font-serif text-2xl font-semibold text-[#EC9D38] uppercase mb-2">
-                Trạm Đà Lạt
+              <h2 className="font-serif text-2xl font-semibold text-[#EC9D38] mb-2">
+                Trạm
               </h2>
               <p className="text-xs text-white/85 leading-relaxed">
-                Trà trái cây tự nhiên, sữa hạt dinh dưỡng nguyên chất & bánh nướng hảo hạng mỗi tối 19:00 – 24:00.
+                Trà trái cây tự nhiên, sữa hạt dinh dưỡng nguyên chất &amp; bánh nướng hảo hạng mỗi tối 19:00 – 24:00 tại Đà Lạt.
               </p>
             </div>
 
@@ -58,7 +58,7 @@ export default function ContactPage() {
               <div className="flex items-start gap-3">
                 <PhoneCall weight="duotone" className="w-5 h-5 text-[#EC9D38] shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs text-white/70">Hotline đặt hàng & phản hồi:</div>
+                  <div className="text-xs text-white/70">Hotline đặt hàng &amp; phản hồi:</div>
                   <a
                     href="tel:0941668405"
                     className="font-bold text-base text-[#EC9D38] hover:underline"
@@ -94,7 +94,7 @@ export default function ContactPage() {
                   href={process.env.NEXT_PUBLIC_ZALO_URL || "https://zalo.me/0941668405"}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-tactile py-2.5 px-4 bg-white text-ink rounded-xl border border-ink/20 text-xs font-bold uppercase tracking-wider flex items-center justify-between"
+                  className="btn-tactile py-2.5 px-4 bg-white text-ink rounded-full text-xs font-semibold flex items-center justify-between soft-shadow-warm"
                 >
                   <span className="flex items-center gap-2.5">
                     <BrandIcon name="zalo" className="w-4 h-4" />
@@ -110,7 +110,7 @@ export default function ContactPage() {
                   }
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-tactile py-2.5 px-4 bg-white text-ink rounded-xl border border-ink/20 text-xs font-bold uppercase tracking-wider flex items-center justify-between"
+                  className="btn-tactile py-2.5 px-4 bg-white text-ink rounded-full text-xs font-semibold flex items-center justify-between soft-shadow-warm"
                 >
                   <span className="flex items-center gap-2.5">
                     <BrandIcon name="messenger" className="w-4 h-4" />
@@ -123,7 +123,7 @@ export default function ContactPage() {
                   href={process.env.NEXT_PUBLIC_FACEBOOK_PAGE || "https://www.facebook.com/TramchanhDaLat"}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-tactile py-2.5 px-4 bg-white text-ink rounded-xl border border-ink/20 text-xs font-bold uppercase tracking-wider flex items-center justify-between"
+                  className="btn-tactile py-2.5 px-4 bg-white text-ink rounded-full text-xs font-semibold flex items-center justify-between soft-shadow-warm"
                 >
                   <span className="flex items-center gap-2.5">
                     <BrandIcon name="facebook" className="w-4 h-4" />
@@ -137,13 +137,13 @@ export default function ContactPage() {
         </div>
 
         {/* Form Col (7 cols) */}
-        <div className="md:col-span-7 bg-paper-card rounded-3xl p-6 sm:p-8 border-2 border-ink shadow-tram-card space-y-6">
-          <h2 className="font-serif text-xl font-semibold text-ink uppercase border-b border-ink/15 pb-3">
+        <div className="md:col-span-7 bg-paper-card rounded-[32px] p-6 sm:p-8 border border-ink/[0.07] soft-shadow-warm space-y-6">
+          <h2 className="font-serif text-xl font-semibold text-ink border-b border-ink/[0.08] pb-3">
             Gửi Tin Nhắn / Đóng Góp Ý Kiến
           </h2>
 
           {sent ? (
-            <div className="p-8 text-center bg-[#FDF4E3] rounded-2xl border-2 border-ink space-y-3">
+            <div className="p-8 text-center bg-[#FDF4E3] rounded-[24px] border border-ink/[0.08] space-y-3">
               <CheckCircle weight="duotone" className="w-12 h-12 text-[#2C6779] mx-auto" />
               <h3 className="font-serif text-xl font-semibold text-ink">
                 Cảm ơn bạn đã gửi ý kiến!
@@ -155,7 +155,7 @@ export default function ContactPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+                <label className="block text-xs font-semibold text-ink mb-1.5">
                   Tên của bạn <span className="text-[#A1373B]">*</span>
                 </label>
                 <input
@@ -164,12 +164,12 @@ export default function ContactPage() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Nhập tên của bạn"
-                  className="w-full px-4 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-semibold text-ink outline-none transition-colors"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-paper/75 border border-ink/15 focus:border-[#2C6779] focus:bg-white text-sm font-medium text-ink outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+                <label className="block text-xs font-semibold text-ink mb-1.5">
                   Số điện thoại <span className="text-[#A1373B]">*</span>
                 </label>
                 <input
@@ -178,12 +178,12 @@ export default function ContactPage() {
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="Nhập số điện thoại"
-                  className="w-full px-4 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-semibold text-ink outline-none transition-colors"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-paper/75 border border-ink/15 focus:border-[#2C6779] focus:bg-white text-sm font-medium text-ink outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-ink mb-1.5">
+                <label className="block text-xs font-semibold text-ink mb-1.5">
                   Nội dung tin nhắn / góp ý <span className="text-[#A1373B]">*</span>
                 </label>
                 <textarea
@@ -192,13 +192,13 @@ export default function ContactPage() {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Bạn muốn nhắn nhủ điều gì với Trạm..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-semibold text-ink outline-none resize-none transition-colors"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-paper/75 border border-ink/15 focus:border-[#2C6779] focus:bg-white text-sm font-medium text-ink outline-none resize-none transition-colors"
                 />
               </div>
 
               <button
                 type="submit"
-                className="btn-tactile w-full py-3.5 bg-[#A1373B] hover:bg-[#7E2930] text-white font-bold text-xs uppercase tracking-wider rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] flex items-center justify-center gap-2"
+                className="btn-tactile sheen-surface w-full py-3.5 bg-[#A1373B] hover:bg-[#7E2930] text-white font-semibold text-sm rounded-full soft-shadow-warm flex items-center justify-center gap-2"
               >
                 <PaperPlaneTilt weight="duotone" className="w-4 h-4" />
                 <span>Gửi phản hồi ngay</span>

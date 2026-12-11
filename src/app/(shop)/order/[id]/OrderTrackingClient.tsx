@@ -251,15 +251,15 @@ export default function OrderTrackingClient({
       )}
 
       {/* Main Order Card */}
-      <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram overflow-hidden">
-        <TramRibbon height="h-1.5" />
+      <div className="bg-paper-card rounded-[32px] border border-ink/[0.07] soft-shadow-elevated overflow-hidden">
+        <TramRibbon height="h-1.5" shimmer />
 
         {/* Banner Status */}
-        <div className="bg-[#FDF4E3] p-6 border-b border-ink/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#FDF4E3]/80 p-6 border-b border-ink/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-[#A1373B] tracking-wider">
               <SealCheck weight="duotone" className="w-4 h-4 text-[#2C6779]" />
-              <span>Đơn Hàng Trạm Đà Lạt</span>
+              <span>Đơn Hàng Trạm</span>
             </div>
             <div className="font-serif text-3xl font-semibold text-ink tracking-tight mt-0.5">
               #{liveOrder.orderCode}
@@ -268,17 +268,17 @@ export default function OrderTrackingClient({
 
           <div className="flex items-center gap-2.5 flex-wrap">
             <span
-              className={`px-3.5 py-1.5 rounded-xl border text-xs font-bold uppercase tracking-wider ${statusInfo.bg} ${statusInfo.color}`}
+              className={`px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider ${statusInfo.bg} ${statusInfo.color}`}
             >
               {statusInfo.label}
             </span>
             {liveOrder.isPaid ? (
-              <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-[#2D8A56]/50 bg-[#E7F5EC] text-[#1B5E3A] text-xs font-bold uppercase">
+              <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-[#2D8A56]/40 bg-[#E7F5EC] text-[#1B5E3A] text-xs font-bold uppercase">
                 <Check weight="bold" className="w-3.5 h-3.5" />
                 <span>Đã thanh toán</span>
               </span>
             ) : (
-              <span className="px-3.5 py-1.5 rounded-xl border border-[#EC9D38]/60 bg-[#FDF4E3] text-[#8C520D] text-xs font-bold uppercase">
+              <span className="px-3.5 py-1.5 rounded-full border border-[#EC9D38]/50 bg-[#FDF4E3] text-[#8C520D] text-xs font-bold uppercase">
                 Chờ thanh toán
               </span>
             )}
@@ -392,7 +392,7 @@ export default function OrderTrackingClient({
 
           {/* RIGHT: VietQR & Support */}
           <div className="md:col-span-5 flex flex-col justify-between gap-4">
-            <div className="bg-paper p-5 rounded-2xl border-2 border-ink space-y-4 text-center">
+            <div className="bg-paper/75 p-5 rounded-[24px] border border-ink/[0.07] space-y-4 text-center">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E8F1F4] text-[#1E4B59] rounded-full text-xs font-bold uppercase">
                 <QrCode weight="duotone" className="w-3.5 h-3.5" />
                 <span>Mã QR Thanh Toán Tự Động</span>
@@ -468,9 +468,9 @@ export default function OrderTrackingClient({
                 href="https://www.facebook.com/messages/t/115777478290228"
                 target="_blank"
                 rel="noreferrer"
-                className="btn-tactile w-full py-3 px-4 bg-[#1877F2] text-white rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="btn-tactile sheen-surface w-full py-3 px-4 bg-[#1877F2] text-white rounded-full soft-shadow-warm text-xs font-semibold flex items-center justify-center gap-2"
               >
-                <span className="w-5 h-5 rounded bg-white flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center">
                   <BrandIcon name="messenger" className="w-3.5 h-3.5" />
                 </span>
                 <span>Nhắn Tin Messenger Cho Trạm</span>
@@ -480,9 +480,9 @@ export default function OrderTrackingClient({
                 href="https://zalo.me/0941668405"
                 target="_blank"
                 rel="noreferrer"
-                className="btn-tactile w-full py-3 px-4 bg-[#0068FF] text-white rounded-xl border-2 border-ink shadow-[0_3px_0_#181C1F] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="btn-tactile sheen-surface w-full py-3 px-4 bg-[#0068FF] text-white rounded-full soft-shadow-warm text-xs font-semibold flex items-center justify-center gap-2"
               >
-                <span className="w-5 h-5 rounded bg-white flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center">
                   <BrandIcon name="zalo" className="w-4 h-4" />
                 </span>
                 <span>Xác Nhận Qua Zalo Nhanh</span>
@@ -490,7 +490,7 @@ export default function OrderTrackingClient({
 
               <a
                 href="tel:0941668405"
-                className="btn-tactile w-full py-2.5 px-4 bg-ink hover:bg-ink-soft text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="btn-tactile w-full py-3 px-4 bg-ink hover:bg-ink-soft text-white rounded-full text-xs font-semibold flex items-center justify-center gap-2"
               >
                 <PhoneCall weight="duotone" className="w-4 h-4 text-[#EC9D38]" />
                 <span>Hotline: 0941 668 405</span>
