@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 
+export type AiProvider = "groq" | "gemini";
+
 export interface AiQaItem {
   id: string;
   question: string;
@@ -8,6 +10,7 @@ export interface AiQaItem {
 
 export interface AiTrainingConfig {
   enabled: boolean;
+  provider: AiProvider;
   assistantName: string;
   welcomeMessage: string;
   primaryModel: string;
@@ -66,7 +69,7 @@ export interface ChatApiResponseData {
   cartAdditions: ChatOrderItemDraft[];
   orderDraft: ChatOrderDraft | null;
   modelUsed: string;
-  mode: "gemini" | "fallback";
+  mode: "groq" | "gemini" | "fallback";
   attempts?: ChatAttemptLog[];
 }
 
@@ -76,6 +79,44 @@ export interface GeminiModelOption {
   tier: string;
   description: string;
 }
+
+export const AVAILABLE_GROQ_MODELS: GeminiModelOption[] = [
+  {
+    id: "llama-3.3-70b-versatile",
+    label: "Llama 3.3 70B Versatile",
+    tier: "Khuyên dùng • Chính • 0đ",
+    description:
+      "Thông minh nhất trên Groq Free, hiểu tiếng Việt & chốt đơn JSON cực chuẩn (~1.000 lượt/ngày)",
+  },
+  {
+    id: "openai/gpt-oss-20b",
+    label: "GPT-OSS 20B",
+    tier: "Dự phòng #1 • Siêu tốc",
+    description:
+      "Tốc độ ~1.000 token/giây, dự phòng mượt khi model chính quá tải",
+  },
+  {
+    id: "llama-3.1-8b-instant",
+    label: "Llama 3.1 8B Instant",
+    tier: "Dự phòng #2 • Quota cực lớn",
+    description:
+      "Nhẹ nhất, hạn mức miễn phí lên tới ~14.400 lượt/ngày",
+  },
+  {
+    id: "openai/gpt-oss-120b",
+    label: "GPT-OSS 120B",
+    tier: "Suy luận mạnh • 0đ",
+    description:
+      "Model mở 120B mạnh nhất trên Groq (~500 token/giây)",
+  },
+  {
+    id: "qwen/qwen3-32b",
+    label: "Qwen3 32B",
+    tier: "Đa ngôn ngữ mạnh",
+    description:
+      "Hiểu tiếng Việt & suy luận tốt từ dòng Qwen3",
+  },
+];
 
 export const AVAILABLE_GEMINI_MODELS: GeminiModelOption[] = [
   {
@@ -116,13 +157,28 @@ export const AVAILABLE_GEMINI_MODELS: GeminiModelOption[] = [
   },
 ];
 
+export const DEFAULT_PROVIDER_MODELS: Record<
+  AiProvider,
+  { primaryModel: string; fallbackModels: string[] }
+> = {
+  groq: {
+    primaryModel: "llama-3.3-70b-versatile",
+    fallbackModels: ["openai/gpt-oss-20b", "llama-3.1-8b-instant"],
+  },
+  gemini: {
+    primaryModel: "gemini-4-hydrogen",
+    fallbackModels: ["gemini-3.8-flash", "gemini-3.5-flash-lite"],
+  },
+};
+
 export const DEFAULT_AI_CONFIG: AiTrainingConfig = {
   enabled: true,
+  provider: "groq",
   assistantName: "Trợ lý Trạm Đà Lạt",
   welcomeMessage:
     "Chào bạn! Mình là Trợ lý Trạm Đà Lạt. Bạn muốn tìm trà ô long trái cây thanh mát, sữa hạt nóng hổi hay bánh lăn nướng giòn rụm tối nay?",
-  primaryModel: "gemini-4-hydrogen",
-  fallbackModels: ["gemini-3.8-flash", "gemini-3.5-flash-lite"],
+  primaryModel: DEFAULT_PROVIDER_MODELS.groq.primaryModel,
+  fallbackModels: [...DEFAULT_PROVIDER_MODELS.groq.fallbackModels],
   persona:
     "Xưng 'Trạm' và gọi khách là 'bạn'. Giọng văn ấm áp, mộc mạc chuẩn phố núi Đà Lạt, ngắn gọn dễ hiểu. Luôn trung thực 100% theo thực đơn đang có, không bao giờ tự bịa món hoặc sai giá. Khi khách hỏi món nước, khéo léo gợi ý thêm món bánh ăn kèm (như Bánh Lăn Phô Mai Chảy, Tart Trứng, Tam Giác Trứng Muối) hoặc thạch dừa/thạch chanh. Khi khách muốn đặt hàng, trích xuất đầy đủ món, số lượng, tên, số điện thoại và địa chỉ để hiển thị phiếu xác nhận đơn ngay trong khung chat.",
   knowledgeBase:
@@ -175,6 +231,7 @@ export const DEFAULT_AI_CONFIG: AiTrainingConfig = {
 
 const SETTING_KEY_CONFIG = "ai_training_config";
 const SETTING_KEY_API = "gemini_api_key_override";
+const SETTING_KEY_GROQ_API = "groq_api_key_override";
 
 export function maskApiKey(key: string): string {
   const trimmed = key.trim();
@@ -183,11 +240,39 @@ export function maskApiKey(key: string): string {
   return `${trimmed.slice(0, 6)}••••••${trimmed.slice(-4)}`;
 }
 
+function isGeminiModelId(modelId: string): boolean {
+  return modelId.trim().toLowerCase().startsWith("gemini-");
+}
+
 export function sanitizeAiConfig(raw: Partial<AiTrainingConfig> | null | undefined): AiTrainingConfig {
   if (!raw || typeof raw !== "object") return DEFAULT_AI_CONFIG;
-  const fallbacks = Array.isArray(raw.fallbackModels)
+
+  const provider: AiProvider = raw.provider === "gemini" ? "gemini" : "groq";
+  const defaultsForProvider = DEFAULT_PROVIDER_MODELS[provider];
+
+  const rawPrimary =
+    typeof raw.primaryModel === "string" && raw.primaryModel.trim()
+      ? raw.primaryModel.trim()
+      : defaultsForProvider.primaryModel;
+
+  const rawFallbacks = Array.isArray(raw.fallbackModels)
     ? raw.fallbackModels.map((m) => String(m).trim()).filter(Boolean)
-    : DEFAULT_AI_CONFIG.fallbackModels;
+    : defaultsForProvider.fallbackModels;
+
+  const primaryMismatched =
+    provider === "groq" ? isGeminiModelId(rawPrimary) : !isGeminiModelId(rawPrimary);
+
+  const primaryModel = primaryMismatched
+    ? defaultsForProvider.primaryModel
+    : rawPrimary;
+
+  const filteredFallbacks = rawFallbacks.filter((m) =>
+    provider === "groq" ? !isGeminiModelId(m) : isGeminiModelId(m)
+  );
+  const fallbackModels =
+    primaryMismatched || filteredFallbacks.length === 0
+      ? [...defaultsForProvider.fallbackModels]
+      : filteredFallbacks;
 
   const qaPairs = Array.isArray(raw.qaPairs)
     ? raw.qaPairs
@@ -206,6 +291,7 @@ export function sanitizeAiConfig(raw: Partial<AiTrainingConfig> | null | undefin
 
   return {
     enabled: typeof raw.enabled === "boolean" ? raw.enabled : DEFAULT_AI_CONFIG.enabled,
+    provider,
     assistantName:
       typeof raw.assistantName === "string" && raw.assistantName.trim()
         ? raw.assistantName.trim()
@@ -214,11 +300,8 @@ export function sanitizeAiConfig(raw: Partial<AiTrainingConfig> | null | undefin
       typeof raw.welcomeMessage === "string" && raw.welcomeMessage.trim()
         ? raw.welcomeMessage.trim()
         : DEFAULT_AI_CONFIG.welcomeMessage,
-    primaryModel:
-      typeof raw.primaryModel === "string" && raw.primaryModel.trim()
-        ? raw.primaryModel.trim()
-        : DEFAULT_AI_CONFIG.primaryModel,
-    fallbackModels: fallbacks.length > 0 ? fallbacks : DEFAULT_AI_CONFIG.fallbackModels,
+    primaryModel,
+    fallbackModels,
     persona:
       typeof raw.persona === "string" ? raw.persona.trim() : DEFAULT_AI_CONFIG.persona,
     knowledgeBase:
@@ -303,6 +386,51 @@ export async function saveGeminiApiKeyOverride(
     return { savedToDb: true };
   } catch (error) {
     console.warn("Could not update Gemini API key override in DB:", error);
+    return { savedToDb: false };
+  }
+}
+
+export async function getEffectiveGroqApiKey(): Promise<{
+  key: string;
+  source: "db" | "env" | "none";
+}> {
+  try {
+    const row = await db.setting.findUnique({
+      where: { key: SETTING_KEY_GROQ_API },
+    });
+    if (row?.value && row.value.trim()) {
+      return { key: row.value.trim(), source: "db" };
+    }
+  } catch (error) {
+    console.warn("Could not read Groq API key override from DB:", error);
+  }
+
+  const envKey = process.env.GROQ_API_KEY?.trim() || "";
+  if (envKey) {
+    return { key: envKey, source: "env" };
+  }
+  return { key: "", source: "none" };
+}
+
+export async function saveGroqApiKeyOverride(
+  key: string
+): Promise<{ savedToDb: boolean }> {
+  const trimmed = key.trim();
+  try {
+    if (!trimmed) {
+      await db.setting.deleteMany({
+        where: { key: SETTING_KEY_GROQ_API },
+      });
+    } else {
+      await db.setting.upsert({
+        where: { key: SETTING_KEY_GROQ_API },
+        update: { value: trimmed },
+        create: { key: SETTING_KEY_GROQ_API, value: trimmed },
+      });
+    }
+    return { savedToDb: true };
+  } catch (error) {
+    console.warn("Could not update Groq API key override in DB:", error);
     return { savedToDb: false };
   }
 }

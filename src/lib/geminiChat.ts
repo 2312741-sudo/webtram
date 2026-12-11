@@ -6,6 +6,8 @@ import {
 } from "@/lib/paymentConfig";
 import {
   AVAILABLE_GEMINI_MODELS,
+  DEFAULT_PROVIDER_MODELS,
+  type AiProvider,
   type AiTrainingConfig,
   type ChatApiResponseData,
   type ChatAttemptLog,
@@ -32,6 +34,7 @@ export interface GeminiModelTestResult {
   ok: boolean;
   status?: number;
   message: string;
+  error?: string;
   latencyMs: number;
 }
 
@@ -271,7 +274,9 @@ Quy tắc điền từng trường:
    Nếu khách thiếu số điện thoại hoặc địa chỉ giao hàng, vẫn tạo "orderDraft" với các món đã chọn và nhắc khéo khách bổ sung/xác nhận ngay trên phiếu đơn trong khung chat.`;
 }
 
-function buildModelChain(config: AiTrainingConfig): string[] {
+function buildModelChain(config: AiTrainingConfig, provider?: AiProvider): string[] {
+  const effectiveProvider: AiProvider =
+    provider ?? (config.provider === "gemini" ? "gemini" : "groq");
   const raw = [config.primaryModel, ...(config.fallbackModels || [])]
     .map((m) => (typeof m === "string" ? m.trim() : ""))
     .filter(Boolean);
@@ -279,7 +284,8 @@ function buildModelChain(config: AiTrainingConfig): string[] {
   const unique = Array.from(new Set(raw));
   if (unique.length > 0) return unique;
 
-  return AVAILABLE_GEMINI_MODELS.slice(0, 3).map((m) => m.id);
+  const providerDefaults = DEFAULT_PROVIDER_MODELS[effectiveProvider];
+  return [providerDefaults.primaryModel, ...providerDefaults.fallbackModels];
 }
 
 function buildGeminiContents(messages: ChatHistoryMessage[]) {
@@ -297,10 +303,32 @@ function buildGeminiContents(messages: ChatHistoryMessage[]) {
   return recent.slice(firstUserIdx);
 }
 
+function buildGroqMessages(systemPrompt: string, messages: ChatHistoryMessage[]) {
+  const recent = messages
+    .slice(-10)
+    .filter((m) => m && typeof m.content === "string" && m.content.trim())
+    .map((m) => ({
+      role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+      content: m.content.trim(),
+    }));
+
+  if (!recent.some((m) => m.role === "user")) return [];
+  return [{ role: "system" as const, content: systemPrompt }, ...recent];
+}
+
 function extractJsonText(rawText: string): string {
-  const trimmed = rawText.trim();
-  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  return fenced ? fenced[1].trim() : trimmed;
+  // Strip reasoning blocks (e.g. Qwen3 / GPT-OSS <think>...</think>)
+  let cleaned = rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  const fenced = cleaned.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  if (fenced) {
+    cleaned = fenced[1].trim();
+  }
+  const firstBrace = cleaned.indexOf("{");
+  const lastBrace = cleaned.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return cleaned.slice(firstBrace, lastBrace + 1);
+  }
+  return cleaned;
 }
 
 function hydrateGeminiPayload(
@@ -975,25 +1003,257 @@ function runLocalFallbackAssistant({
   };
 }
 
+const GROQ_CHAT_COMPLETIONS_URL =
+  "https://api.groq.com/openai/v1/chat/completions";
+
+async function runGroqFailover({
+  groqMessages,
+  models,
+  apiKey,
+  catalog,
+  attempts,
+}: {
+  groqMessages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
+  models: string[];
+  apiKey: string;
+  catalog: CatalogProduct[];
+  attempts: ChatAttemptLog[];
+}): Promise<ChatApiResponseData | null> {
+  const callGroqOnce = async (
+    model: string,
+    useJsonObjectFormat: boolean,
+    signal: AbortSignal
+  ) => {
+    const payload: Record<string, unknown> = {
+      model,
+      messages: groqMessages,
+      temperature: 0.35,
+      max_tokens: 1024,
+    };
+    if (useJsonObjectFormat) {
+      payload.response_format = { type: "json_object" };
+    }
+    return fetch(GROQ_CHAT_COMPLETIONS_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal,
+      body: JSON.stringify(payload),
+    });
+  };
+
+  for (const model of models) {
+    const startedAt = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+
+    try {
+      let res = await callGroqOnce(model, true, controller.signal);
+
+      if (!res.ok && res.status === 400) {
+        let firstErrText = "";
+        try {
+          firstErrText = await res.text();
+        } catch {
+          firstErrText = "";
+        }
+        if (
+          /response_format|json_validate_failed|json mode/i.test(firstErrText)
+        ) {
+          res = await callGroqOnce(model, false, controller.signal);
+        } else {
+          const latencyMs = Date.now() - startedAt;
+          let parsedErr = `HTTP ${res.status}`;
+          try {
+            const errJson = JSON.parse(firstErrText) as {
+              error?: { message?: string };
+            };
+            if (errJson?.error?.message) {
+              parsedErr = `${res.status}: ${errJson.error.message.slice(0, 140)}`;
+            }
+          } catch {
+            if (firstErrText) {
+              parsedErr = `${res.status}: ${firstErrText.slice(0, 140)}`;
+            }
+          }
+          console.warn(`[GroqChat] Model ${model} failed: ${parsedErr}`);
+          attempts.push({
+            model,
+            ok: false,
+            status: res.status,
+            error: parsedErr,
+            latencyMs,
+          });
+          continue;
+        }
+      }
+
+      const latencyMs = Date.now() - startedAt;
+
+      if (!res.ok) {
+        let shortErr = `HTTP ${res.status}`;
+        try {
+          const errJson = (await res.json()) as { error?: { message?: string } };
+          if (errJson?.error?.message) {
+            shortErr = `${res.status}: ${errJson.error.message.slice(0, 140)}`;
+          }
+        } catch {
+          // ignore non-JSON error body
+        }
+        console.warn(`[GroqChat] Model ${model} failed: ${shortErr}`);
+        attempts.push({
+          model,
+          ok: false,
+          status: res.status,
+          error: shortErr,
+          latencyMs,
+        });
+        continue;
+      }
+
+      const data = (await res.json()) as {
+        choices?: Array<{
+          message?: { content?: string | null };
+        }>;
+      };
+
+      const rawText = data?.choices?.[0]?.message?.content?.trim() || "";
+      if (!rawText) {
+        console.warn(`[GroqChat] Model ${model} returned empty text`);
+        attempts.push({
+          model,
+          ok: false,
+          status: res.status,
+          error: "Empty response text",
+          latencyMs,
+        });
+        continue;
+      }
+
+      let parsed: GeminiParsedPayload;
+      try {
+        parsed = JSON.parse(extractJsonText(rawText)) as GeminiParsedPayload;
+      } catch {
+        console.warn(`[GroqChat] Model ${model} returned invalid JSON`);
+        attempts.push({
+          model,
+          ok: false,
+          status: res.status,
+          error: "Invalid JSON output",
+          latencyMs,
+        });
+        continue;
+      }
+
+      const hydrated = hydrateGeminiPayload(parsed, catalog);
+      if (!hydrated) {
+        console.warn(`[GroqChat] Model ${model} JSON failed schema validation`);
+        attempts.push({
+          model,
+          ok: false,
+          status: res.status,
+          error: "Invalid response schema",
+          latencyMs,
+        });
+        continue;
+      }
+
+      attempts.push({ model, ok: true, status: res.status, latencyMs });
+      return {
+        ...hydrated,
+        modelUsed: model,
+        mode: "groq",
+        attempts,
+      };
+    } catch (error) {
+      const latencyMs = Date.now() - startedAt;
+      const errMsg =
+        error instanceof Error && error.name === "AbortError"
+          ? `Timeout (${GEMINI_TIMEOUT_MS}ms)`
+          : error instanceof Error
+            ? error.message.slice(0, 140)
+            : "Unknown fetch error";
+      console.warn(`[GroqChat] Model ${model} error: ${errMsg}`);
+      attempts.push({ model, ok: false, error: errMsg, latencyMs });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return null;
+}
+
 export async function runChatCompletion({
   messages,
   cartItems,
   config,
-  apiKey,
+  apiKey = "",
+  groqApiKey,
+  geminiApiKey,
 }: {
   messages: ChatHistoryMessage[];
   cartItems?: Array<{ id?: string; name: string; price: number; quantity: number }>;
   config: AiTrainingConfig;
-  apiKey: string;
+  apiKey?: string;
+  groqApiKey?: string;
+  geminiApiKey?: string;
 }): Promise<ChatApiResponseData> {
   const [catalog, paymentSettings] = await Promise.all([
     loadAvailableCatalog(),
     loadPaymentSettings(),
   ]);
   const attempts: ChatAttemptLog[] = [];
-  const trimmedKey = apiKey.trim();
+  const provider: AiProvider = config.provider === "gemini" ? "gemini" : "groq";
+  const effectiveKey =
+    provider === "groq"
+      ? (groqApiKey ?? apiKey).trim()
+      : (geminiApiKey ?? apiKey).trim();
 
-  if (!trimmedKey) {
+  if (!effectiveKey) {
+    return runLocalFallbackAssistant({
+      messages,
+      cartItems,
+      config,
+      catalog,
+      attempts,
+      paymentSettings,
+    });
+  }
+
+  const systemPrompt = buildSystemPrompt({
+    config,
+    catalog,
+    cartItems,
+    paymentSettings,
+  });
+  const models = buildModelChain(config, provider);
+
+  if (provider === "groq") {
+    const groqMessages = buildGroqMessages(systemPrompt, messages);
+    if (groqMessages.length === 0) {
+      return runLocalFallbackAssistant({
+        messages,
+        cartItems,
+        config,
+        catalog,
+        attempts,
+        paymentSettings,
+      });
+    }
+
+    const groqResult = await runGroqFailover({
+      groqMessages,
+      models,
+      apiKey: effectiveKey,
+      catalog,
+      attempts,
+    });
+    if (groqResult) {
+      return groqResult;
+    }
+
     return runLocalFallbackAssistant({
       messages,
       cartItems,
@@ -1016,13 +1276,7 @@ export async function runChatCompletion({
     });
   }
 
-  const systemPrompt = buildSystemPrompt({
-    config,
-    catalog,
-    cartItems,
-    paymentSettings,
-  });
-  const models = buildModelChain(config);
+  const trimmedKey = effectiveKey;
 
   const responseSchema = {
     type: "OBJECT",
@@ -1201,6 +1455,103 @@ export async function runChatCompletion({
   });
 }
 
+export async function testGroqModels(
+  models: string[],
+  apiKey: string
+): Promise<GeminiModelTestResult[]> {
+  const uniqueModels = Array.from(
+    new Set(models.map((m) => (typeof m === "string" ? m.trim() : "")).filter(Boolean))
+  );
+  const trimmedKey = apiKey.trim();
+
+  if (!trimmedKey) {
+    return uniqueModels.map((model) => ({
+      model,
+      ok: false,
+      message: "Chưa có Groq API key để kiểm tra.",
+      error: "Chưa có Groq API key để kiểm tra.",
+      latencyMs: 0,
+    }));
+  }
+
+  return Promise.all(
+    uniqueModels.map(async (model): Promise<GeminiModelTestResult> => {
+      const startedAt = Date.now();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), MODEL_TEST_TIMEOUT_MS);
+
+      try {
+        const res = await fetch(GROQ_CHAT_COMPLETIONS_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${trimmedKey}`,
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "user", content: "Reply with OK" }],
+            max_tokens: 8,
+            temperature: 0,
+          }),
+        });
+
+        const latencyMs = Date.now() - startedAt;
+
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const errJson = (await res.json()) as { error?: { message?: string } };
+            if (errJson?.error?.message) {
+              detail = errJson.error.message.slice(0, 160);
+            }
+          } catch {
+            // ignore non-JSON error body
+          }
+          const message =
+            res.status === 401
+              ? `API Key Groq không hợp lệ (401): ${detail}`
+              : res.status === 429
+                ? `Quá giới hạn tạm thời (429): ${detail}`
+                : detail;
+          return {
+            model,
+            ok: false,
+            status: res.status,
+            message,
+            error: message,
+            latencyMs,
+          };
+        }
+
+        const data = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string | null } }>;
+        };
+        const text = data?.choices?.[0]?.message?.content?.trim() || "";
+
+        return {
+          model,
+          ok: true,
+          status: res.status,
+          message: text ? `Kết nối Groq thành công (${text.slice(0, 40)})` : "Kết nối Groq thành công",
+          latencyMs,
+        };
+      } catch (error) {
+        const latencyMs = Date.now() - startedAt;
+        const message =
+          error instanceof Error && error.name === "AbortError"
+            ? `Quá thời gian chờ (${MODEL_TEST_TIMEOUT_MS}ms)`
+            : error instanceof Error
+              ? error.message.slice(0, 160)
+              : "Lỗi kết nối tới Groq API";
+        return { model, ok: false, message, error: message, latencyMs };
+      } finally {
+        clearTimeout(timer);
+      }
+    })
+  );
+}
+
 export async function testGeminiModels(
   models: string[],
   apiKey: string
@@ -1215,6 +1566,7 @@ export async function testGeminiModels(
       model,
       ok: false,
       message: "Chưa có Gemini API key để kiểm tra.",
+      error: "Chưa có Gemini API key để kiểm tra.",
       latencyMs: 0,
     }));
   }
@@ -1255,7 +1607,14 @@ export async function testGeminiModels(
           } catch {
             // ignore non-JSON error body
           }
-          return { model, ok: false, status: res.status, message, latencyMs };
+          return {
+            model,
+            ok: false,
+            status: res.status,
+            message,
+            error: message,
+            latencyMs,
+          };
         }
 
         const data = (await res.json()) as {
@@ -1284,7 +1643,7 @@ export async function testGeminiModels(
             : error instanceof Error
               ? error.message.slice(0, 160)
               : "Lỗi kết nối tới Gemini API";
-        return { model, ok: false, message, latencyMs };
+        return { model, ok: false, message, error: message, latencyMs };
       } finally {
         clearTimeout(timer);
       }

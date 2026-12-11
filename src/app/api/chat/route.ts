@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getEffectiveGeminiApiKey,
+  getEffectiveGroqApiKey,
   loadAiConfig,
   sanitizeAiConfig,
   type AiTrainingConfig,
@@ -174,12 +175,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { key } = await getEffectiveGeminiApiKey();
+    const [groqKeyInfo, geminiKeyInfo] = await Promise.all([
+      getEffectiveGroqApiKey(),
+      getEffectiveGeminiApiKey(),
+    ]);
     const result = await runChatCompletion({
       messages: cleanMessages,
       cartItems: cleanCartItems,
       config: effectiveConfig,
-      apiKey: key,
+      groqApiKey: groqKeyInfo.key,
+      geminiApiKey: geminiKeyInfo.key,
     });
 
     if (!session.valid) {

@@ -1,16 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   AVAILABLE_GEMINI_MODELS,
+  AVAILABLE_GROQ_MODELS,
+  DEFAULT_PROVIDER_MODELS,
   getEffectiveGeminiApiKey,
+  getEffectiveGroqApiKey,
   loadAiConfig,
   maskApiKey,
   sanitizeAiConfig,
   saveAiConfig,
   saveGeminiApiKeyOverride,
+  saveGroqApiKeyOverride,
+  type AiProvider,
   type AiTrainingConfig,
 } from "@/lib/aiConfig";
 import { SESSION_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
-import { testGeminiModels } from "@/lib/geminiChat";
+import { testGeminiModels, testGroqModels } from "@/lib/geminiChat";
 
 export const dynamic = "force-dynamic";
 
@@ -31,18 +36,29 @@ export async function GET(request: NextRequest) {
   if (unauthorized) return unauthorized;
 
   try {
-    const [config, { key, source: keySource }] = await Promise.all([
+    const [config, groqKeyInfo, geminiKeyInfo] = await Promise.all([
       loadAiConfig(),
+      getEffectiveGroqApiKey(),
       getEffectiveGeminiApiKey(),
     ]);
+
+    const activeKeyInfo = config.provider === "gemini" ? geminiKeyInfo : groqKeyInfo;
 
     return NextResponse.json({
       success: true,
       data: {
         config,
-        keySource,
-        maskedKey: maskApiKey(key),
-        hasKey: Boolean(key),
+        groqKeySource: groqKeyInfo.source,
+        groqMaskedKey: maskApiKey(groqKeyInfo.key),
+        hasGroqKey: Boolean(groqKeyInfo.key),
+        geminiKeySource: geminiKeyInfo.source,
+        geminiMaskedKey: maskApiKey(geminiKeyInfo.key),
+        hasGeminiKey: Boolean(geminiKeyInfo.key),
+        keySource: activeKeyInfo.source,
+        maskedKey: maskApiKey(activeKeyInfo.key),
+        hasKey: Boolean(activeKeyInfo.key),
+        availableGroqModels: AVAILABLE_GROQ_MODELS,
+        availableGeminiModels: AVAILABLE_GEMINI_MODELS,
         availableModels: AVAILABLE_GEMINI_MODELS,
       },
     });
@@ -63,6 +79,10 @@ export async function PUT(request: NextRequest) {
     config?: Partial<AiTrainingConfig>;
     apiKeyOverride?: unknown;
     clearApiKeyOverride?: unknown;
+    groqApiKeyOverride?: unknown;
+    clearGroqApiKeyOverride?: unknown;
+    geminiApiKeyOverride?: unknown;
+    clearGeminiApiKeyOverride?: unknown;
   };
 
   try {
@@ -86,26 +106,75 @@ export async function PUT(request: NextRequest) {
     const { savedToDb: configSaved } = await saveAiConfig(cleanConfig);
 
     let keySaved = true;
-    if (body.clearApiKeyOverride === true) {
-      const res = await saveGeminiApiKeyOverride("");
-      keySaved = res.savedToDb;
-    } else if (typeof body.apiKeyOverride === "string" && body.apiKeyOverride.trim()) {
-      const res = await saveGeminiApiKeyOverride(body.apiKeyOverride.trim());
-      keySaved = res.savedToDb;
+
+    // Handle explicit Groq / Gemini overrides
+    if (body.clearGroqApiKeyOverride === true) {
+      const res = await saveGroqApiKeyOverride("");
+      keySaved = keySaved && res.savedToDb;
+    } else if (
+      typeof body.groqApiKeyOverride === "string" &&
+      body.groqApiKeyOverride.trim()
+    ) {
+      const res = await saveGroqApiKeyOverride(body.groqApiKeyOverride.trim());
+      keySaved = keySaved && res.savedToDb;
     }
 
-    const [{ key, source: keySource }, latestConfig] = await Promise.all([
+    if (body.clearGeminiApiKeyOverride === true) {
+      const res = await saveGeminiApiKeyOverride("");
+      keySaved = keySaved && res.savedToDb;
+    } else if (
+      typeof body.geminiApiKeyOverride === "string" &&
+      body.geminiApiKeyOverride.trim()
+    ) {
+      const res = await saveGeminiApiKeyOverride(body.geminiApiKeyOverride.trim());
+      keySaved = keySaved && res.savedToDb;
+    }
+
+    // Backward-compatible generic apiKeyOverride / clearApiKeyOverride
+    if (body.clearApiKeyOverride === true) {
+      const res =
+        cleanConfig.provider === "groq"
+          ? await saveGroqApiKeyOverride("")
+          : await saveGeminiApiKeyOverride("");
+      keySaved = keySaved && res.savedToDb;
+    } else if (
+      typeof body.apiKeyOverride === "string" &&
+      body.apiKeyOverride.trim()
+    ) {
+      const trimmedGenericKey = body.apiKeyOverride.trim();
+      const targetProvider: AiProvider =
+        trimmedGenericKey.startsWith("gsk_") || cleanConfig.provider === "groq"
+          ? "groq"
+          : "gemini";
+      const res =
+        targetProvider === "groq"
+          ? await saveGroqApiKeyOverride(trimmedGenericKey)
+          : await saveGeminiApiKeyOverride(trimmedGenericKey);
+      keySaved = keySaved && res.savedToDb;
+    }
+
+    const [groqKeyInfo, geminiKeyInfo, latestConfig] = await Promise.all([
+      getEffectiveGroqApiKey(),
       getEffectiveGeminiApiKey(),
       configSaved ? loadAiConfig() : Promise.resolve(cleanConfig),
     ]);
+
+    const activeKeyInfo =
+      latestConfig.provider === "gemini" ? geminiKeyInfo : groqKeyInfo;
 
     return NextResponse.json({
       success: true,
       data: {
         config: latestConfig,
-        keySource,
-        maskedKey: maskApiKey(key),
-        hasKey: Boolean(key),
+        groqKeySource: groqKeyInfo.source,
+        groqMaskedKey: maskApiKey(groqKeyInfo.key),
+        hasGroqKey: Boolean(groqKeyInfo.key),
+        geminiKeySource: geminiKeyInfo.source,
+        geminiMaskedKey: maskApiKey(geminiKeyInfo.key),
+        hasGeminiKey: Boolean(geminiKeyInfo.key),
+        keySource: activeKeyInfo.source,
+        maskedKey: maskApiKey(activeKeyInfo.key),
+        hasKey: Boolean(activeKeyInfo.key),
         savedToDb: configSaved && keySaved,
       },
     });
@@ -123,6 +192,7 @@ export async function POST(request: NextRequest) {
   if (unauthorized) return unauthorized;
 
   let body: {
+    provider?: unknown;
     models?: unknown;
     testApiKey?: unknown;
   } = {};
@@ -137,6 +207,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const savedConfig = await loadAiConfig();
+    const provider: AiProvider =
+      body?.provider === "gemini"
+        ? "gemini"
+        : body?.provider === "groq"
+          ? "groq"
+          : savedConfig.provider;
+
     const customKey =
       typeof body?.testApiKey === "string" ? body.testApiKey.trim() : "";
 
@@ -144,7 +222,10 @@ export async function POST(request: NextRequest) {
     let keyUsedSource: "custom" | "db" | "env" | "none" = "custom";
 
     if (!apiKey) {
-      const effective = await getEffectiveGeminiApiKey();
+      const effective =
+        provider === "groq"
+          ? await getEffectiveGroqApiKey()
+          : await getEffectiveGeminiApiKey();
       apiKey = effective.key;
       keyUsedSource = effective.source;
     }
@@ -157,21 +238,34 @@ export async function POST(request: NextRequest) {
     }
 
     if (targetModels.length === 0) {
-      const config = await loadAiConfig();
-      targetModels = Array.from(
-        new Set([config.primaryModel, ...config.fallbackModels].filter(Boolean))
-      );
+      if (savedConfig.provider === provider) {
+        targetModels = Array.from(
+          new Set(
+            [savedConfig.primaryModel, ...savedConfig.fallbackModels].filter(Boolean)
+          )
+        );
+      } else {
+        const defaults = DEFAULT_PROVIDER_MODELS[provider];
+        targetModels = [defaults.primaryModel, ...defaults.fallbackModels];
+      }
     }
 
     if (targetModels.length === 0) {
-      targetModels = AVAILABLE_GEMINI_MODELS.map((m) => m.id);
+      targetModels =
+        provider === "groq"
+          ? AVAILABLE_GROQ_MODELS.map((m) => m.id)
+          : AVAILABLE_GEMINI_MODELS.map((m) => m.id);
     }
 
-    const results = await testGeminiModels(targetModels, apiKey);
+    const results =
+      provider === "groq"
+        ? await testGroqModels(targetModels, apiKey)
+        : await testGeminiModels(targetModels, apiKey);
 
     return NextResponse.json({
       success: true,
       data: {
+        provider,
         results,
         keyUsedSource,
       },
@@ -179,7 +273,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("POST /api/admin/ai-config error:", error);
     return NextResponse.json(
-      { success: false, error: "Không thể kiểm tra danh sách model Gemini." },
+      { success: false, error: "Không thể kiểm tra danh sách model AI." },
       { status: 500 }
     );
   }

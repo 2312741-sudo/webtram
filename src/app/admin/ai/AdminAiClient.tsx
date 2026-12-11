@@ -24,22 +24,28 @@ import {
   ChatCircleDots,
 } from "@phosphor-icons/react/dist/ssr";
 import {
+  AiProvider,
   AiQaItem,
   AiTrainingConfig,
   AVAILABLE_GEMINI_MODELS,
+  AVAILABLE_GROQ_MODELS,
   ChatApiResponseData,
   ChatAttemptLog,
   ChatHistoryMessage,
   ChatProductSummary,
+  DEFAULT_PROVIDER_MODELS,
 } from "@/lib/aiConfig";
 import { formatVND } from "@/lib/utils";
 import TramRibbon from "@/components/TramRibbon";
 
 interface AdminAiClientProps {
   initialConfig: AiTrainingConfig;
-  maskedKey: string;
-  keySource: "db" | "env" | "none";
-  hasKey: boolean;
+  groqMaskedKey: string;
+  groqKeySource: "db" | "env" | "none";
+  hasGroqKey: boolean;
+  geminiMaskedKey: string;
+  geminiKeySource: "db" | "env" | "none";
+  hasGeminiKey: boolean;
 }
 
 interface SandboxMessage {
@@ -47,7 +53,7 @@ interface SandboxMessage {
   role: "user" | "assistant";
   content: string;
   modelUsed?: string;
-  mode?: "gemini" | "fallback";
+  mode?: "groq" | "gemini" | "fallback";
   recommendedProducts?: ChatProductSummary[];
   attempts?: ChatAttemptLog[];
   isError?: boolean;
@@ -60,7 +66,9 @@ interface SaveFeedback {
 }
 
 function getModelLabel(modelId: string): string {
-  const found = AVAILABLE_GEMINI_MODELS.find((m) => m.id === modelId);
+  const found = [...AVAILABLE_GROQ_MODELS, ...AVAILABLE_GEMINI_MODELS].find(
+    (m) => m.id === modelId
+  );
   return found ? found.label : modelId;
 }
 
@@ -72,6 +80,12 @@ function formatAttemptStatus(attempt: ChatAttemptLog): {
     return {
       label: "HTTP 200 OK",
       badgeClass: "bg-[#E7F5EC] text-[#1B5E3A] border-[#2D8A56]/40",
+    };
+  }
+  if (attempt.status === 401) {
+    return {
+      label: "401 Sai API Key",
+      badgeClass: "bg-[#FAECEC] text-[#7E2930] border-[#A1373B]/50",
     };
   }
   if (attempt.status === 402) {
@@ -100,23 +114,38 @@ function formatAttemptStatus(attempt: ChatAttemptLog): {
 
 export default function AdminAiClient({
   initialConfig,
-  maskedKey,
-  keySource,
-  hasKey,
+  groqMaskedKey,
+  groqKeySource,
+  hasGroqKey,
+  geminiMaskedKey,
+  geminiKeySource,
+  hasGeminiKey,
 }: AdminAiClientProps) {
+  const initialProvider: AiProvider =
+    initialConfig.provider === "gemini" ? "gemini" : "groq";
+  const initialDefaults = DEFAULT_PROVIDER_MODELS[initialProvider];
+
   const normalizedInitial: AiTrainingConfig = {
     ...initialConfig,
+    provider: initialProvider,
     fallbackModels: [
-      initialConfig.fallbackModels[0] || "gemini-3.8-flash",
-      initialConfig.fallbackModels[1] || "gemini-3.5-flash-lite",
+      initialConfig.fallbackModels[0] || initialDefaults.fallbackModels[0],
+      initialConfig.fallbackModels[1] || initialDefaults.fallbackModels[1],
     ],
   };
 
   const [config, setConfig] = useState<AiTrainingConfig>(normalizedInitial);
 
-  const [currentMaskedKey, setCurrentMaskedKey] = useState(maskedKey);
-  const [currentKeySource, setCurrentKeySource] = useState<"db" | "env" | "none">(keySource);
-  const [currentHasKey, setCurrentHasKey] = useState(hasKey);
+  const [groqKeyState, setGroqKeyState] = useState({
+    maskedKey: groqMaskedKey,
+    keySource: groqKeySource,
+    hasKey: hasGroqKey,
+  });
+  const [geminiKeyState, setGeminiKeyState] = useState({
+    maskedKey: geminiMaskedKey,
+    keySource: geminiKeySource,
+    hasKey: hasGeminiKey,
+  });
   const [apiKeyInput, setApiKeyInput] = useState("");
 
   const [isSaving, setIsSaving] = useState(false);
@@ -139,9 +168,33 @@ export default function AdminAiClient({
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [sandboxMessages, isSendingChat]);
 
+  const activeProvider: AiProvider =
+    config.provider === "gemini" ? "gemini" : "groq";
+  const activeModelsList =
+    activeProvider === "groq" ? AVAILABLE_GROQ_MODELS : AVAILABLE_GEMINI_MODELS;
+  const activeKeyState =
+    activeProvider === "groq" ? groqKeyState : geminiKeyState;
+  const currentMaskedKey = activeKeyState.maskedKey;
+  const currentKeySource = activeKeyState.keySource;
+  const currentHasKey = activeKeyState.hasKey;
+
   const activeChainLabel = [config.primaryModel, ...config.fallbackModels]
     .filter(Boolean)
     .join(" → ");
+
+  const handleSwitchProvider = (nextProvider: AiProvider) => {
+    if (nextProvider === activeProvider) return;
+    const defaults = DEFAULT_PROVIDER_MODELS[nextProvider];
+    setConfig((prev) => ({
+      ...prev,
+      provider: nextProvider,
+      primaryModel: defaults.primaryModel,
+      fallbackModels: [...defaults.fallbackModels],
+    }));
+    setApiKeyInput("");
+    setModelTestResults(null);
+    setModelTestError(null);
+  };
 
   const updateFallbackAt = (index: 0 | 1, value: string) => {
     setConfig((prev) => {
@@ -153,18 +206,47 @@ export default function AdminAiClient({
 
   const applyKeyInfoFromResponse = (data: any) => {
     const payload = data?.data ?? data;
-    if (typeof payload?.maskedKey === "string") {
-      setCurrentMaskedKey(payload.maskedKey);
+    if (
+      typeof payload?.groqMaskedKey === "string" ||
+      typeof payload?.hasGroqKey === "boolean"
+    ) {
+      setGroqKeyState((prev) => ({
+        maskedKey:
+          typeof payload.groqMaskedKey === "string"
+            ? payload.groqMaskedKey
+            : prev.maskedKey,
+        keySource:
+          payload.groqKeySource === "db" ||
+          payload.groqKeySource === "env" ||
+          payload.groqKeySource === "none"
+            ? payload.groqKeySource
+            : prev.keySource,
+        hasKey:
+          typeof payload.hasGroqKey === "boolean"
+            ? payload.hasGroqKey
+            : prev.hasKey,
+      }));
     }
     if (
-      payload?.keySource === "db" ||
-      payload?.keySource === "env" ||
-      payload?.keySource === "none"
+      typeof payload?.geminiMaskedKey === "string" ||
+      typeof payload?.hasGeminiKey === "boolean"
     ) {
-      setCurrentKeySource(payload.keySource);
-    }
-    if (typeof payload?.hasKey === "boolean") {
-      setCurrentHasKey(payload.hasKey);
+      setGeminiKeyState((prev) => ({
+        maskedKey:
+          typeof payload.geminiMaskedKey === "string"
+            ? payload.geminiMaskedKey
+            : prev.maskedKey,
+        keySource:
+          payload.geminiKeySource === "db" ||
+          payload.geminiKeySource === "env" ||
+          payload.geminiKeySource === "none"
+            ? payload.geminiKeySource
+            : prev.keySource,
+        hasKey:
+          typeof payload.hasGeminiKey === "boolean"
+            ? payload.hasGeminiKey
+            : prev.hasKey,
+      }));
     }
   };
 
@@ -174,12 +256,18 @@ export default function AdminAiClient({
 
     try {
       const trimmedKey = apiKeyInput.trim();
+      const keyBody = trimmedKey
+        ? activeProvider === "groq"
+          ? { groqApiKeyOverride: trimmedKey }
+          : { geminiApiKeyOverride: trimmedKey }
+        : {};
+
       const res = await fetch("/api/admin/ai-config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           config,
-          ...(trimmedKey ? { apiKeyOverride: trimmedKey } : {}),
+          ...keyBody,
         }),
       });
 
@@ -197,12 +285,16 @@ export default function AdminAiClient({
         typeof payload?.savedToDb === "boolean" ? payload.savedToDb : true;
 
       if (payload?.config) {
+        const respProvider: AiProvider =
+          payload.config.provider === "gemini" ? "gemini" : "groq";
+        const respDefaults = DEFAULT_PROVIDER_MODELS[respProvider];
         setConfig((prev) => ({
           ...prev,
           ...payload.config,
+          provider: respProvider,
           fallbackModels: [
-            payload.config.fallbackModels?.[0] || prev.fallbackModels[0],
-            payload.config.fallbackModels?.[1] || prev.fallbackModels[1],
+            payload.config.fallbackModels?.[0] || respDefaults.fallbackModels[0],
+            payload.config.fallbackModels?.[1] || respDefaults.fallbackModels[1],
           ],
         }));
       }
@@ -216,7 +308,9 @@ export default function AdminAiClient({
         type: savedToDb ? "success" : "warning",
         savedToDb,
         message: savedToDb
-          ? "Đã lưu cấu hình huấn luyện Trợ lý AI vào cơ sở dữ liệu."
+          ? `Đã lưu cấu hình Trợ lý AI (${
+              activeProvider === "groq" ? "Groq 0đ" : "Gemini"
+            }) vào cơ sở dữ liệu.`
           : "Cấu hình hợp lệ nhưng DB chưa ghi được (đang dùng trạng thái tạm thời).",
       });
     } catch {
@@ -234,12 +328,17 @@ export default function AdminAiClient({
     setSaveFeedback(null);
 
     try {
+      const clearBody =
+        activeProvider === "groq"
+          ? { clearGroqApiKeyOverride: true }
+          : { clearGeminiApiKeyOverride: true };
+
       const res = await fetch("/api/admin/ai-config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           config,
-          clearApiKeyOverride: true,
+          ...clearBody,
         }),
       });
 
@@ -280,6 +379,7 @@ export default function AdminAiClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          provider: activeProvider,
           models: modelsToTest,
           ...(apiKeyInput.trim() ? { testApiKey: apiKeyInput.trim() } : {}),
         }),
@@ -288,7 +388,10 @@ export default function AdminAiClient({
       const data = await res.json();
       if (!res.ok || data?.success === false) {
         setModelTestError(
-          data?.error || "Không thể kiểm tra kết nối tới Gemini API."
+          data?.error ||
+            `Không thể kiểm tra kết nối tới ${
+              activeProvider === "groq" ? "Groq API" : "Gemini API"
+            }.`
         );
         return;
       }
@@ -651,14 +754,14 @@ export default function AdminAiClient({
             </div>
           </section>
 
-          {/* 2. Model Gemini & Dự phòng nghẽn (Failover) + API Key */}
+          {/* 2. Nhà cung cấp AI (Groq 0đ / Gemini), Dự phòng nghẽn (Failover) & API Key */}
           <section className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram-card overflow-hidden">
             <TramRibbon height="h-1" />
             <div className="px-6 py-4 bg-[#E8F1F4] border-b border-ink/15 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Lightning weight="duotone" className="w-5 h-5 text-[#2C6779]" />
                 <h2 className="font-serif text-lg font-semibold text-ink">
-                  2. Model Gemini, Dự Phòng Nghẽn & API Key
+                  2. Nhà Cung Cấp AI (Groq 0đ / Gemini), Dự Phòng Nghẽn &amp; API Key
                 </h2>
               </div>
               <span className="text-[11px] font-bold uppercase text-[#1E4B59]">
@@ -667,6 +770,53 @@ export default function AdminAiClient({
             </div>
 
             <div className="p-6 space-y-5">
+              {/* Provider Switcher */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchProvider("groq")}
+                  className={`p-3.5 rounded-2xl border-2 text-left transition-colors ${
+                    activeProvider === "groq"
+                      ? "bg-[#E7F5EC] border-[#1B5E3A] shadow-xs"
+                      : "bg-paper border-ink/25 hover:border-ink"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-sm text-ink">
+                      Groq Cloud (Miễn phí 0đ)
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-[#1B5E3A] text-white text-[10px] font-bold uppercase">
+                      Khuyên dùng
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted mt-1 leading-snug">
+                    Không cần thẻ ngân hàng • Miễn phí ~1.000+ lượt/ngày • Trả lời dưới 1 giây.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSwitchProvider("gemini")}
+                  className={`p-3.5 rounded-2xl border-2 text-left transition-colors ${
+                    activeProvider === "gemini"
+                      ? "bg-[#E8F1F4] border-[#2C6779] shadow-xs"
+                      : "bg-paper border-ink/25 hover:border-ink"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-sm text-ink">
+                      Google Gemini
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-ink/10 text-ink text-[10px] font-bold uppercase">
+                      Tùy chọn
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted mt-1 leading-snug">
+                    Dùng khi bạn có key AI Studio Free Tier hoặc tài khoản có credit.
+                  </p>
+                </button>
+              </div>
+
               {/* Primary & Fallbacks */}
               <div className="grid grid-cols-1 gap-4">
                 <div className="p-4 rounded-2xl border-2 border-[#2C6779]/40 bg-[#E8F1F4]/60">
@@ -674,7 +824,8 @@ export default function AdminAiClient({
                     htmlFor="primary-model"
                     className="block text-xs font-bold uppercase text-[#1E4B59] mb-1.5"
                   >
-                    Model Chính (Tầng 1)
+                    Model Chính (Tầng 1 •{" "}
+                    {activeProvider === "groq" ? "Groq" : "Gemini"})
                   </label>
                   <select
                     id="primary-model"
@@ -684,14 +835,14 @@ export default function AdminAiClient({
                     }
                     className="w-full px-3.5 py-2.5 rounded-xl border-2 border-ink bg-paper-card text-sm font-bold text-ink focus:outline-none"
                   >
-                    {AVAILABLE_GEMINI_MODELS.map((m) => (
+                    {activeModelsList.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.label} ({m.id}) — {m.tier}
                       </option>
                     ))}
                   </select>
                   <p className="text-xs text-[#1E4B59] mt-1.5 font-medium">
-                    {AVAILABLE_GEMINI_MODELS.find((m) => m.id === config.primaryModel)
+                    {activeModelsList.find((m) => m.id === config.primaryModel)
                       ?.description || "Model xử lý chính mặc định."}
                   </p>
                 </div>
@@ -706,11 +857,14 @@ export default function AdminAiClient({
                     </label>
                     <select
                       id="fallback-model-1"
-                      value={config.fallbackModels[0] || "gemini-3.8-flash"}
+                      value={
+                        config.fallbackModels[0] ||
+                        DEFAULT_PROVIDER_MODELS[activeProvider].fallbackModels[0]
+                      }
                       onChange={(e) => updateFallbackAt(0, e.target.value)}
                       className="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-paper-card text-sm font-semibold text-ink focus:outline-none"
                     >
-                      {AVAILABLE_GEMINI_MODELS.map((m) => (
+                      {activeModelsList.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.label} ({m.id})
                         </option>
@@ -727,11 +881,14 @@ export default function AdminAiClient({
                     </label>
                     <select
                       id="fallback-model-2"
-                      value={config.fallbackModels[1] || "gemini-3.5-flash-lite"}
+                      value={
+                        config.fallbackModels[1] ||
+                        DEFAULT_PROVIDER_MODELS[activeProvider].fallbackModels[1]
+                      }
                       onChange={(e) => updateFallbackAt(1, e.target.value)}
                       className="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-paper-card text-sm font-semibold text-ink focus:outline-none"
                     >
-                      {AVAILABLE_GEMINI_MODELS.map((m) => (
+                      {activeModelsList.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.label} ({m.id})
                         </option>
@@ -747,7 +904,9 @@ export default function AdminAiClient({
                   <div className="flex items-center gap-2">
                     <Key weight="duotone" className="w-4 h-4 text-[#8C520D]" />
                     <span className="text-xs font-bold uppercase text-ink">
-                      Gemini API Key
+                      {activeProvider === "groq"
+                        ? "Groq API Key (Miễn phí 0đ)"
+                        : "Gemini API Key"}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -764,13 +923,35 @@ export default function AdminAiClient({
                   </div>
                 </div>
 
+                {activeProvider === "groq" && !currentHasKey && (
+                  <div className="p-3 rounded-xl bg-[#E7F5EC] border border-[#2D8A56]/40 text-xs text-[#1B5E3A] leading-relaxed">
+                    <strong>Cách lấy Groq API Key miễn phí 0đ (30 giây):</strong>{" "}
+                    Mở{" "}
+                    <a
+                      href="https://console.groq.com/keys"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold underline text-[#1B5E3A] hover:text-ink"
+                    >
+                      https://console.groq.com/keys
+                    </a>{" "}
+                    → Đăng nhập bằng Gmail → bấm <strong>Create API Key</strong> → dán mã bắt đầu bằng{" "}
+                    <code className="font-mono font-bold">gsk_...</code> vào ô bên dưới rồi bấm{" "}
+                    <strong>Lưu Cấu Hình</strong> (không cần nhập thẻ).
+                  </div>
+                )}
+
                 <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
                     type="password"
                     autoComplete="off"
                     value={apiKeyInput}
                     onChange={(e) => setApiKeyInput(e.target.value)}
-                    placeholder="Dán Gemini API Key mới để ghi đè vào DB (tùy chọn)..."
+                    placeholder={
+                      activeProvider === "groq"
+                        ? "Dán Groq API Key (gsk_...) để lưu vào DB..."
+                        : "Dán Gemini API Key mới để ghi đè vào DB (tùy chọn)..."
+                    }
                     className="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-ink bg-paper-card text-sm font-mono text-ink focus:outline-none focus:border-[#2C6779]"
                   />
                   {currentKeySource === "db" && (
@@ -859,9 +1040,9 @@ export default function AdminAiClient({
                                   {attempt.model}
                                 </code>
                               </div>
-                              {!attempt.ok && attempt.error && (
+                              {!attempt.ok && (attempt.error || (attempt as any).message) && (
                                 <p className="text-xs text-[#7E2930] mt-1 break-words">
-                                  {attempt.error}
+                                  {attempt.error || (attempt as any).message}
                                 </p>
                               )}
                             </div>
@@ -1267,12 +1448,16 @@ export default function AdminAiClient({
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase ${
-                              msg.mode === "gemini"
+                              msg.mode === "groq" || msg.mode === "gemini"
                                 ? "bg-[#E7F5EC] text-[#1B5E3A] border-[#2D8A56]/40"
                                 : "bg-[#FDF4E3] text-[#8C520D] border-[#EC9D38]/60"
                             }`}
                           >
-                            {msg.mode === "gemini" ? "Gemini" : "Fallback"}
+                            {msg.mode === "groq"
+                              ? "Groq"
+                              : msg.mode === "gemini"
+                                ? "Gemini"
+                                : "Fallback"}
                           </span>
                           {msg.modelUsed && (
                             <code className="px-2 py-0.5 rounded-md bg-paper-card border border-ink/15 text-[10px] font-mono font-bold text-ink">
