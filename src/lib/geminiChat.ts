@@ -1021,18 +1021,28 @@ async function runGroqFailover({
 }): Promise<ChatApiResponseData | null> {
   const callGroqOnce = async (
     model: string,
-    useJsonObjectFormat: boolean,
+    useAdvancedJsonMode: boolean,
     signal: AbortSignal
   ) => {
+    const isGptOss = model.startsWith("openai/gpt-oss-");
     const payload: Record<string, unknown> = {
       model,
       messages: groqMessages,
       temperature: 0.35,
-      max_tokens: 1024,
     };
-    if (useJsonObjectFormat) {
+
+    if (useAdvancedJsonMode) {
+      if (isGptOss) {
+        payload.max_completion_tokens = 2048;
+        payload.reasoning_effort = "low";
+      } else {
+        payload.max_tokens = 1536;
+      }
       payload.response_format = { type: "json_object" };
+    } else {
+      payload.max_tokens = 1536;
     }
+
     return fetch(GROQ_CHAT_COMPLETIONS_URL, {
       method: "POST",
       headers: {
@@ -1060,7 +1070,9 @@ async function runGroqFailover({
           firstErrText = "";
         }
         if (
-          /response_format|json_validate_failed|json mode/i.test(firstErrText)
+          /response_format|json_validate_failed|json mode|reasoning_effort|max_completion_tokens/i.test(
+            firstErrText
+          )
         ) {
           res = await callGroqOnce(model, false, controller.signal);
         } else {
@@ -1481,6 +1493,16 @@ export async function testGroqModels(
       const timer = setTimeout(() => controller.abort(), MODEL_TEST_TIMEOUT_MS);
 
       try {
+        const isGptOss = model.startsWith("openai/gpt-oss-");
+        const pingPayload: Record<string, unknown> = {
+          model,
+          messages: [{ role: "user", content: "Reply with OK" }],
+          temperature: 0,
+          ...(isGptOss
+            ? { max_completion_tokens: 64, reasoning_effort: "low" }
+            : { max_tokens: 16 }),
+        };
+
         const res = await fetch(GROQ_CHAT_COMPLETIONS_URL, {
           method: "POST",
           headers: {
@@ -1488,12 +1510,7 @@ export async function testGroqModels(
             Authorization: `Bearer ${trimmedKey}`,
           },
           signal: controller.signal,
-          body: JSON.stringify({
-            model,
-            messages: [{ role: "user", content: "Reply with OK" }],
-            max_tokens: 8,
-            temperature: 0,
-          }),
+          body: JSON.stringify(pingPayload),
         });
 
         const latencyMs = Date.now() - startedAt;

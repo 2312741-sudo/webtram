@@ -82,39 +82,39 @@ export interface GeminiModelOption {
 
 export const AVAILABLE_GROQ_MODELS: GeminiModelOption[] = [
   {
-    id: "llama-3.3-70b-versatile",
-    label: "Llama 3.3 70B Versatile",
-    tier: "Khuyên dùng • Chính • 0đ",
+    id: "openai/gpt-oss-120b",
+    label: "GPT-OSS 120B",
+    tier: "Khuyên dùng • Chính • 500 tok/s",
     description:
-      "Thông minh nhất trên Groq Free, hiểu tiếng Việt & chốt đơn JSON cực chuẩn (~1.000 lượt/ngày)",
+      "Model Production 120B mạnh nhất trên Groq, tư vấn tiếng Việt tự nhiên & chốt đơn JSON chuẩn",
   },
   {
     id: "openai/gpt-oss-20b",
     label: "GPT-OSS 20B",
-    tier: "Dự phòng #1 • Siêu tốc",
+    tier: "Dự phòng #1 • Siêu tốc 1000 tok/s",
     description:
-      "Tốc độ ~1.000 token/giây, dự phòng mượt khi model chính quá tải",
-  },
-  {
-    id: "llama-3.1-8b-instant",
-    label: "Llama 3.1 8B Instant",
-    tier: "Dự phòng #2 • Quota cực lớn",
-    description:
-      "Nhẹ nhất, hạn mức miễn phí lên tới ~14.400 lượt/ngày",
-  },
-  {
-    id: "openai/gpt-oss-120b",
-    label: "GPT-OSS 120B",
-    tier: "Suy luận mạnh • 0đ",
-    description:
-      "Model mở 120B mạnh nhất trên Groq (~500 token/giây)",
+      "Model Production siêu nhanh (đã xác thực 200 OK ~134ms), dự phòng khi 120B bận",
   },
   {
     id: "qwen/qwen3-32b",
     label: "Qwen3 32B",
-    tier: "Đa ngôn ngữ mạnh",
+    tier: "Dự phòng #2 • Đa ngôn ngữ",
     description:
-      "Hiểu tiếng Việt & suy luận tốt từ dòng Qwen3",
+      "Model Preview hiểu tiếng Việt tốt từ dòng Qwen3",
+  },
+  {
+    id: "qwen/qwen3.8-27b",
+    label: "Qwen3.8 27B",
+    tier: "Preview • Đa ngôn ngữ mới",
+    description:
+      "Phiên bản Qwen3.8 mới trên Groq Preview",
+  },
+  {
+    id: "groq/compound-mini",
+    label: "Groq Compound Mini",
+    tier: "Preview • Nhẹ & Nhanh",
+    description:
+      "Model nhẹ tích hợp sẵn trên Groq",
   },
 ];
 
@@ -162,8 +162,8 @@ export const DEFAULT_PROVIDER_MODELS: Record<
   { primaryModel: string; fallbackModels: string[] }
 > = {
   groq: {
-    primaryModel: "llama-3.3-70b-versatile",
-    fallbackModels: ["openai/gpt-oss-20b", "llama-3.1-8b-instant"],
+    primaryModel: "openai/gpt-oss-120b",
+    fallbackModels: ["openai/gpt-oss-20b", "qwen/qwen3-32b"],
   },
   gemini: {
     primaryModel: "gemini-4-hydrogen",
@@ -240,8 +240,18 @@ export function maskApiKey(key: string): string {
   return `${trimmed.slice(0, 6)}••••••${trimmed.slice(-4)}`;
 }
 
+const DEPRECATED_GROQ_ENTERPRISE_MODELS = new Set([
+  "llama-3.3-70b-versatile",
+  "llama-3.1-8b-instant",
+]);
+
 function isGeminiModelId(modelId: string): boolean {
   return modelId.trim().toLowerCase().startsWith("gemini-");
+}
+
+function isLegacyOrMismatchedGroqModel(modelId: string): boolean {
+  const clean = modelId.trim();
+  return isGeminiModelId(clean) || DEPRECATED_GROQ_ENTERPRISE_MODELS.has(clean);
 }
 
 export function sanitizeAiConfig(raw: Partial<AiTrainingConfig> | null | undefined): AiTrainingConfig {
@@ -260,14 +270,16 @@ export function sanitizeAiConfig(raw: Partial<AiTrainingConfig> | null | undefin
     : defaultsForProvider.fallbackModels;
 
   const primaryMismatched =
-    provider === "groq" ? isGeminiModelId(rawPrimary) : !isGeminiModelId(rawPrimary);
+    provider === "groq"
+      ? isLegacyOrMismatchedGroqModel(rawPrimary)
+      : !isGeminiModelId(rawPrimary);
 
   const primaryModel = primaryMismatched
     ? defaultsForProvider.primaryModel
     : rawPrimary;
 
   const filteredFallbacks = rawFallbacks.filter((m) =>
-    provider === "groq" ? !isGeminiModelId(m) : isGeminiModelId(m)
+    provider === "groq" ? !isLegacyOrMismatchedGroqModel(m) : isGeminiModelId(m)
   );
   const fallbackModels =
     primaryMismatched || filteredFallbacks.length === 0
