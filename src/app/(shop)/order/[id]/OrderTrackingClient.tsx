@@ -12,19 +12,26 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import confetti from "canvas-confetti";
 import { formatVND, ORDER_STATUS_MAP } from "@/lib/utils";
+import {
+  DEFAULT_PAYMENT_SETTINGS,
+  type PaymentSettings,
+} from "@/lib/paymentShared";
+import { formatTransferContent } from "@/lib/vietqr";
 import BrandIcon from "@/components/BrandIcon";
 import TramRibbon from "@/components/TramRibbon";
 
 interface OrderTrackingClientProps {
   order: any;
   vietQrUrl: string;
+  paymentSettings?: PaymentSettings;
 }
 
 export default function OrderTrackingClient({
   order,
   vietQrUrl,
+  paymentSettings = DEFAULT_PAYMENT_SETTINGS,
 }: OrderTrackingClientProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -55,10 +62,15 @@ export default function OrderTrackingClient({
 
   const currentStepIndex = steps.findIndex((s) => s.key === order.status);
 
-  const copyTransferContent = () => {
-    navigator.clipboard.writeText(`TRAM ${order.orderCode}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const transferContent = formatTransferContent(
+    order.orderCode,
+    paymentSettings.transferPrefix
+  );
+
+  const copyField = (key: string, value: string) => {
+    navigator.clipboard.writeText(value);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
   };
 
   return (
@@ -225,36 +237,58 @@ export default function OrderTrackingClient({
 
               <div className="text-xs space-y-1.5 text-ink text-left bg-paper-card p-3.5 rounded-xl border border-ink/15">
                 <div>
-                  <strong>Ngân hàng:</strong> MB Bank (Quân Đội)
+                  <strong>Ngân hàng:</strong> {paymentSettings.bankName}
                 </div>
-                <div>
-                  <strong>Số tài khoản:</strong>{" "}
-                  <span className="font-mono font-bold">0941668405</span>
-                </div>
-                <div>
-                  <strong>Chủ tài khoản:</strong> TRAM CHANH DA LAT
-                </div>
-                <div className="flex items-center justify-between pt-1.5 border-t border-ink/10">
+                <div className="flex items-center justify-between gap-2">
                   <span>
-                    <strong>Nội dung:</strong>{" "}
-                    <span className="font-mono font-bold text-[#A1373B]">
-                      TRAM {order.orderCode}
+                    <strong>Số tài khoản:</strong>{" "}
+                    <span className="font-mono font-bold">
+                      {paymentSettings.accountNo}
                     </span>
                   </span>
                   <button
                     type="button"
-                    onClick={copyTransferContent}
+                    onClick={() => copyField("accountNo", paymentSettings.accountNo)}
                     className="p-1 text-ink hover:text-[#A1373B] transition-colors"
-                    title="Sao chép nội dung"
-                    aria-label="Sao chép nội dung chuyển khoản"
+                    title="Sao chép số tài khoản"
+                    aria-label="Sao chép số tài khoản"
                   >
-                    {copied ? (
+                    {copiedKey === "accountNo" ? (
                       <Check weight="bold" className="w-4 h-4 text-[#2C6779]" />
                     ) : (
                       <Copy weight="duotone" className="w-4 h-4" />
                     )}
                   </button>
                 </div>
+                <div>
+                  <strong>Chủ tài khoản:</strong> {paymentSettings.accountName}
+                </div>
+                <div className="flex items-center justify-between pt-1.5 border-t border-ink/10">
+                  <span>
+                    <strong>Nội dung:</strong>{" "}
+                    <span className="font-mono font-bold text-[#A1373B]">
+                      {transferContent}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => copyField("content", transferContent)}
+                    className="p-1 text-ink hover:text-[#A1373B] transition-colors"
+                    title="Sao chép nội dung"
+                    aria-label="Sao chép nội dung chuyển khoản"
+                  >
+                    {copiedKey === "content" ? (
+                      <Check weight="bold" className="w-4 h-4 text-[#2C6779]" />
+                    ) : (
+                      <Copy weight="duotone" className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+                {paymentSettings.paymentNote && (
+                  <p className="text-[11px] text-muted pt-1.5 border-t border-ink/10 leading-relaxed">
+                    {paymentSettings.paymentNote}
+                  </p>
+                )}
               </div>
             </div>
 

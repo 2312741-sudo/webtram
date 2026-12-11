@@ -5,6 +5,7 @@ import {
   ShoppingBagOpen,
   Clock,
   Coffee,
+  Bank,
   ArrowRight,
   TrendUp,
 } from "@phosphor-icons/react/dist/ssr";
@@ -94,7 +95,7 @@ export default async function AdminDashboardPage() {
           </h1>
         </div>
 
-        <div className="flex gap-2.5">
+        <div className="flex flex-wrap gap-2.5">
           <Link
             href="/admin/orders"
             className="btn-tactile px-4 py-2.5 bg-[#A1373B] hover:bg-[#7E2930] text-white rounded-xl text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-[0_2px_0_#181C1F] flex items-center gap-1.5"
@@ -108,6 +109,13 @@ export default async function AdminDashboardPage() {
           >
             <Coffee weight="duotone" className="w-4 h-4 text-[#2C6779]" />
             <span>Quản Lý Món</span>
+          </Link>
+          <Link
+            href="/admin/payment"
+            className="btn-tactile px-4 py-2.5 bg-paper-card hover:bg-white text-ink rounded-xl text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-[0_2px_0_#181C1F] flex items-center gap-1.5"
+          >
+            <Bank weight="duotone" className="w-4 h-4 text-[#EC9D38]" />
+            <span>TK Thanh Toán</span>
           </Link>
         </div>
       </div>

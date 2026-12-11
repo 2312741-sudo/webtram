@@ -1,21 +1,45 @@
+import {
+  DEFAULT_PAYMENT_SETTINGS,
+  normalizeTransferPrefix,
+  type PaymentSettings,
+} from "@/lib/paymentShared";
+
+export function formatTransferContent(
+  orderCode: string,
+  transferPrefix = DEFAULT_PAYMENT_SETTINGS.transferPrefix
+): string {
+  const prefix = normalizeTransferPrefix(transferPrefix || "TRAM");
+  return `${prefix} ${orderCode}`.trim();
+}
+
 /**
- * VietQR quick generator
+ * VietQR quick generator supporting dynamic Admin payment settings
  */
 export function getVietQRUrl({
   amount,
   orderCode,
-  customerName,
+  paymentSettings,
 }: {
   amount: number;
   orderCode: string;
   customerName?: string;
+  paymentSettings?: Partial<PaymentSettings>;
 }): string {
-  const bankId = process.env.NEXT_PUBLIC_BANK_ID || "MB";
-  const accountNo = process.env.NEXT_PUBLIC_ACCOUNT_NO || "0941668405";
+  const bankId =
+    paymentSettings?.bankId?.trim() || DEFAULT_PAYMENT_SETTINGS.bankId;
+  const accountNo =
+    paymentSettings?.accountNo?.trim() || DEFAULT_PAYMENT_SETTINGS.accountNo;
   const accountName = encodeURIComponent(
-    process.env.NEXT_PUBLIC_ACCOUNT_NAME || "TRAM CHANH DA LAT"
+    paymentSettings?.accountName?.trim() || DEFAULT_PAYMENT_SETTINGS.accountName
   );
-  const description = encodeURIComponent(`TRAM ${orderCode}`);
+  const template =
+    paymentSettings?.qrTemplate || DEFAULT_PAYMENT_SETTINGS.qrTemplate;
+  const transferContent = formatTransferContent(
+    orderCode,
+    paymentSettings?.transferPrefix || DEFAULT_PAYMENT_SETTINGS.transferPrefix
+  );
+  const description = encodeURIComponent(transferContent);
+  const safeAmount = Math.max(0, Math.round(Number(amount) || 0));
 
-  return `https://img.vietqr.io/image/${bankId}-${accountNo}-compact2.png?amount=${amount}&addInfo=${description}&accountName=${accountName}`;
+  return `https://img.vietqr.io/image/${bankId}-${accountNo}-${template}.png?amount=${safeAmount}&addInfo=${description}&accountName=${accountName}`;
 }

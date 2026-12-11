@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getVietQRUrl } from "@/lib/vietqr";
+import { SESSION_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
+import { loadPaymentSettings } from "@/lib/paymentConfig";
+import { formatTransferContent, getVietQRUrl } from "@/lib/vietqr";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(
   request: NextRequest,
@@ -24,10 +28,12 @@ export async function GET(
       );
     }
 
+    const paymentSettings = await loadPaymentSettings();
     const vietQrUrl = getVietQRUrl({
       amount: order.totalPrice,
       orderCode: order.orderCode,
       customerName: order.customerName,
+      paymentSettings,
     });
 
     return NextResponse.json({
@@ -35,6 +41,18 @@ export async function GET(
       data: {
         ...order,
         vietQrUrl,
+        paymentInfo: {
+          bankId: paymentSettings.bankId,
+          bankName: paymentSettings.bankName,
+          accountNo: paymentSettings.accountNo,
+          accountName: paymentSettings.accountName,
+          transferPrefix: paymentSettings.transferPrefix,
+          transferContent: formatTransferContent(
+            order.orderCode,
+            paymentSettings.transferPrefix
+          ),
+          paymentNote: paymentSettings.paymentNote,
+        },
       },
     });
   } catch (error) {
@@ -49,6 +67,15 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const session = await verifyAdminToken(token);
+  if (!session.valid) {
+    return NextResponse.json(
+      { success: false, error: "Chưa đăng nhập hoặc phiên quản trị đã hết hạn." },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await request.json();
     const { status, isPaid } = body;

@@ -1,5 +1,9 @@
-import { db } from "@/lib/db";
-import { DEFAULT_PRODUCTS } from "@/lib/defaultData";
+import { loadProductsWithAvailability } from "@/lib/productAvailability";
+import {
+  DEFAULT_PAYMENT_SETTINGS,
+  loadPaymentSettings,
+  type PaymentSettings,
+} from "@/lib/paymentConfig";
 import {
   AVAILABLE_GEMINI_MODELS,
   type AiTrainingConfig,
@@ -78,38 +82,19 @@ function toOrderItemDraft(product: CatalogProduct, quantity: number): ChatOrderI
 }
 
 async function loadAvailableCatalog(): Promise<CatalogProduct[]> {
-  try {
-    const rows = await db.product.findMany({
-      where: { isAvailable: true },
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-    });
-    if (rows && rows.length > 0) {
-      return rows.map((p) => ({
-        id: p.id,
-        name: p.name,
-        categoryName: p.categoryName,
-        subCategory: p.subCategory ?? null,
-        price: p.price,
-        multiPrice: p.multiPrice ?? null,
-        image: p.image,
-        description: p.description ?? null,
-        isFeatured: Boolean(p.isFeatured),
-        unit: p.unit || "Ly/Phần",
-      }));
-    }
-  } catch (error) {
-    console.warn("Could not load products from DB for AI chat, using DEFAULT_PRODUCTS:", error);
-  }
+  const { products } = await loadProductsWithAvailability({
+    onlyAvailable: true,
+  });
 
-  return DEFAULT_PRODUCTS.filter((p) => p.isAvailable !== false).map((p) => ({
+  return products.map((p) => ({
     id: p.id,
     name: p.name,
     categoryName: p.categoryName,
-    subCategory: p.subCategory ?? null,
+    subCategory: p.subCategory || null,
     price: p.price,
     multiPrice: p.multiPrice ?? null,
     image: p.image,
-    description: p.description ?? null,
+    description: p.description || null,
     isFeatured: Boolean(p.isFeatured),
     unit: p.unit || "Ly/Phần",
   }));
@@ -186,10 +171,12 @@ function buildSystemPrompt({
   config,
   catalog,
   cartItems,
+  paymentSettings,
 }: {
   config: AiTrainingConfig;
   catalog: CatalogProduct[];
   cartItems?: Array<{ id?: string; name: string; price: number; quantity: number }>;
+  paymentSettings: PaymentSettings;
 }): string {
   const qaText =
     config.qaPairs.length > 0
@@ -223,6 +210,17 @@ function buildSystemPrompt({
           .join("\n")
       : "(Giỏ hàng hiện đang trống)";
 
+  const enabledMethods = [
+    paymentSettings.enableVietQR
+      ? `VietQR (${paymentSettings.bankName} - STK ${paymentSettings.accountNo} - Chủ TK: ${paymentSettings.accountName}, nội dung "${paymentSettings.transferPrefix} <MÃ ĐƠN>")`
+      : null,
+    paymentSettings.enableCOD ? "Tiền mặt khi nhận hàng (COD)" : null,
+    paymentSettings.enableZalo ? "Xác nhận qua Zalo Trạm" : null,
+    paymentSettings.enableMessenger ? "Xác nhận qua Messenger Facebook" : null,
+  ]
+    .filter(Boolean)
+    .join("; ");
+
   return `Bạn là "${config.assistantName}" của Trạm Đà Lạt.
 
 === TÍNH CÁCH & QUY TẮC ỨNG XỬ ===
@@ -230,6 +228,14 @@ ${config.persona}
 
 === KIẾN THỨC QUÁN & VẬN HÀNH ===
 ${config.knowledgeBase}
+
+=== THÔNG TIN THANH TOÁN HIỆN TẠI (LUÔN ƯU TIÊN THÔNG TIN NÀY) ===
+- Ngân hàng nhận VietQR: ${paymentSettings.bankName} (Mã: ${paymentSettings.bankId})
+- Số tài khoản: ${paymentSettings.accountNo}
+- Chủ tài khoản: ${paymentSettings.accountName}
+- Tiền tố nội dung CK: ${paymentSettings.transferPrefix}
+- Hình thức đang mở: ${enabledMethods || "Tiền mặt khi nhận hàng (COD)"}
+(Nếu có khác biệt về số tài khoản hoặc ngân hàng trong tài liệu cũ, LUÔN sử dụng đúng thông tin thanh toán ở mục này.)
 
 === CÂU HỎI THƯỜNG GẶP (Q&A ĐÃ HUẤN LUYỆN) ===
 ${qaText}
@@ -651,12 +657,14 @@ function runLocalFallbackAssistant({
   config,
   catalog,
   attempts,
+  paymentSettings = DEFAULT_PAYMENT_SETTINGS,
 }: {
   messages: ChatHistoryMessage[];
   cartItems?: Array<{ id?: string; name: string; price: number; quantity: number }>;
   config: AiTrainingConfig;
   catalog: CatalogProduct[];
   attempts: ChatAttemptLog[];
+  paymentSettings?: PaymentSettings;
 }): ChatApiResponseData {
   const lastUserMsg =
     [...messages].reverse().find((m) => m.role === "user")?.content?.trim() || "";
@@ -701,6 +709,36 @@ function runLocalFallbackAssistant({
         paymentMethod,
         items: matchedOrderItems,
       },
+      modelUsed: "local-tram-fallback",
+      mode: "fallback",
+      attempts,
+    };
+  }
+
+  // 1b. Always answer payment questions with live paymentSettings before static Q&A
+  if (
+    !hasOrderIntent &&
+    /\b(thanh toan|vietqr|chuyen khoan|cod|tien mat|ngan hang|stk|so tai khoan)\b/.test(
+      norm
+    )
+  ) {
+    const parts: string[] = [];
+    if (paymentSettings.enableVietQR) {
+      parts.push(
+        `quét mã VietQR tự động (${paymentSettings.bankName} - STK ${paymentSettings.accountNo} - ${paymentSettings.accountName})`
+      );
+    }
+    if (paymentSettings.enableCOD) {
+      parts.push("tiền mặt khi nhận hàng (COD)");
+    }
+    if (paymentSettings.enableZalo || paymentSettings.enableMessenger) {
+      parts.push("gửi đơn xác nhận qua Zalo / Messenger");
+    }
+    return {
+      reply: `Trạm hỗ trợ thanh toán qua ${parts.join(", ") || "tiền mặt khi nhận hàng (COD)"} nhé!`,
+      recommendedProducts: [],
+      cartAdditions: [],
+      orderDraft: null,
       modelUsed: "local-tram-fallback",
       mode: "fallback",
       attempts,
@@ -822,9 +860,20 @@ function runLocalFallbackAssistant({
   }
 
   if (/\b(thanh toan|vietqr|chuyen khoan|cod|tien mat|ngan hang)\b/.test(norm)) {
+    const parts: string[] = [];
+    if (paymentSettings.enableVietQR) {
+      parts.push(
+        `quét mã VietQR tự động (${paymentSettings.bankName} - ${paymentSettings.accountNo} - ${paymentSettings.accountName})`
+      );
+    }
+    if (paymentSettings.enableCOD) {
+      parts.push("tiền mặt khi nhận hàng (COD)");
+    }
+    if (paymentSettings.enableZalo || paymentSettings.enableMessenger) {
+      parts.push("gửi đơn xác nhận qua Zalo / Messenger");
+    }
     return {
-      reply:
-        "Trạm hỗ trợ thanh toán quét mã VietQR tự động điền tiền (MB Bank - 0941668405 - TRAM CHANH DA LAT), hoặc tiền mặt khi nhận hàng (COD) nhé!",
+      reply: `Trạm hỗ trợ thanh toán qua ${parts.join(", ") || "tiền mặt khi nhận hàng (COD)"} nhé!`,
       recommendedProducts: [],
       cartAdditions: [],
       orderDraft: null,
@@ -937,20 +986,42 @@ export async function runChatCompletion({
   config: AiTrainingConfig;
   apiKey: string;
 }): Promise<ChatApiResponseData> {
-  const catalog = await loadAvailableCatalog();
+  const [catalog, paymentSettings] = await Promise.all([
+    loadAvailableCatalog(),
+    loadPaymentSettings(),
+  ]);
   const attempts: ChatAttemptLog[] = [];
   const trimmedKey = apiKey.trim();
 
   if (!trimmedKey) {
-    return runLocalFallbackAssistant({ messages, cartItems, config, catalog, attempts });
+    return runLocalFallbackAssistant({
+      messages,
+      cartItems,
+      config,
+      catalog,
+      attempts,
+      paymentSettings,
+    });
   }
 
   const contents = buildGeminiContents(messages);
   if (contents.length === 0) {
-    return runLocalFallbackAssistant({ messages, cartItems, config, catalog, attempts });
+    return runLocalFallbackAssistant({
+      messages,
+      cartItems,
+      config,
+      catalog,
+      attempts,
+      paymentSettings,
+    });
   }
 
-  const systemPrompt = buildSystemPrompt({ config, catalog, cartItems });
+  const systemPrompt = buildSystemPrompt({
+    config,
+    catalog,
+    cartItems,
+    paymentSettings,
+  });
   const models = buildModelChain(config);
 
   const responseSchema = {
@@ -1120,7 +1191,14 @@ export async function runChatCompletion({
     }
   }
 
-  return runLocalFallbackAssistant({ messages, cartItems, config, catalog, attempts });
+  return runLocalFallbackAssistant({
+    messages,
+    cartItems,
+    config,
+    catalog,
+    attempts,
+    paymentSettings,
+  });
 }
 
 export async function testGeminiModels(

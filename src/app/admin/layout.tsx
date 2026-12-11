@@ -8,6 +8,7 @@ import {
   ClipboardText,
   Coffee,
   Robot,
+  Bank,
   ArrowLeft,
   List,
   X,
@@ -32,6 +33,7 @@ export default function AdminLayout({
     { label: "Tổng Quan", href: "/admin", icon: SquaresFour },
     { label: "Quản Lý Đơn Hàng", href: "/admin/orders", icon: ClipboardText },
     { label: "Quản Lý Món Ăn", href: "/admin/products", icon: Coffee },
+    { label: "Tài Khoản Thanh Toán", href: "/admin/payment", icon: Bank },
     { label: "Huấn Luyện AI", href: "/admin/ai", icon: Robot },
   ];
 

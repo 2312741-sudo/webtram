@@ -20,6 +20,10 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { useCartStore } from "@/store/useCartStore";
 import { formatVND, getOptimizedImageSrc } from "@/lib/utils";
+import {
+  DEFAULT_PAYMENT_SETTINGS,
+  type PaymentSettings,
+} from "@/lib/paymentShared";
 import SocialOrderModal from "@/components/SocialOrderModal";
 import BrandIcon from "@/components/BrandIcon";
 import TramRibbon from "@/components/TramRibbon";
@@ -58,9 +62,39 @@ export default function CartPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [paymentSettings, setPaymentSettings] = useState<PaymentSettings>(
+    DEFAULT_PAYMENT_SETTINGS
+  );
 
   useEffect(() => {
     setMounted(true);
+    let active = true;
+    fetch("/api/payment-settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json?.success || !json?.data) return;
+        const cfg: PaymentSettings = json.data;
+        setPaymentSettings(cfg);
+        setPaymentMethod((prev) => {
+          const isPrevEnabled =
+            (prev === "VIETQR" && cfg.enableVietQR) ||
+            (prev === "COD" && cfg.enableCOD) ||
+            (prev === "ZALO" && cfg.enableZalo) ||
+            (prev === "MESSENGER" && cfg.enableMessenger);
+          if (isPrevEnabled) return prev;
+          if (cfg.enableVietQR) return "VIETQR";
+          if (cfg.enableCOD) return "COD";
+          if (cfg.enableZalo) return "ZALO";
+          if (cfg.enableMessenger) return "MESSENGER";
+          return "COD";
+        });
+      })
+      .catch(() => {
+        // Keep DEFAULT_PAYMENT_SETTINGS silently
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (!mounted) return null;
@@ -361,109 +395,120 @@ export default function CartPage() {
                       Hình thức thanh toán
                     </label>
                     <div className="space-y-2">
-                      <label
-                        onClick={() => setPaymentMethod("VIETQR")}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
-                          paymentMethod === "VIETQR"
-                            ? "border-ink bg-[#FDF4E3] shadow-xs"
-                            : "border-ink/15 bg-paper-card hover:bg-paper"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="payment"
-                          checked={paymentMethod === "VIETQR"}
-                          onChange={() => setPaymentMethod("VIETQR")}
-                          className="accent-[#A1373B]"
-                        />
-                        <QrCode weight="duotone" className="w-5 h-5 text-[#2C6779] shrink-0" />
-                        <div className="flex-1">
-                          <div className="text-xs font-bold uppercase text-ink">
-                            Quét mã VietQR (Tự động điền tiền)
+                      {paymentSettings.enableVietQR && (
+                        <label
+                          onClick={() => setPaymentMethod("VIETQR")}
+                          className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
+                            paymentMethod === "VIETQR"
+                              ? "border-ink bg-[#FDF4E3] shadow-xs"
+                              : "border-ink/15 bg-paper-card hover:bg-paper"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="payment"
+                            checked={paymentMethod === "VIETQR"}
+                            onChange={() => setPaymentMethod("VIETQR")}
+                            className="accent-[#A1373B]"
+                          />
+                          <QrCode weight="duotone" className="w-5 h-5 text-[#2C6779] shrink-0" />
+                          <div className="flex-1">
+                            <div className="text-xs font-bold uppercase text-ink">
+                              Quét mã VietQR (Tự động điền tiền)
+                            </div>
+                            <div className="text-[11px] text-muted">
+                              {paymentSettings.bankName} • STK{" "}
+                              <span className="font-mono font-bold text-ink">
+                                {paymentSettings.accountNo}
+                              </span>
+                            </div>
                           </div>
-                          <div className="text-[11px] text-muted">
-                            Chuyển khoản qua App ngân hàng bất kỳ bằng QR
-                          </div>
-                        </div>
-                      </label>
+                        </label>
+                      )}
 
-                      <label
-                        onClick={() => setPaymentMethod("COD")}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
-                          paymentMethod === "COD"
-                            ? "border-ink bg-[#FDF4E3] shadow-xs"
-                            : "border-ink/15 bg-paper-card hover:bg-paper"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="payment"
-                          checked={paymentMethod === "COD"}
-                          onChange={() => setPaymentMethod("COD")}
-                          className="accent-[#A1373B]"
-                        />
-                        <Money weight="duotone" className="w-5 h-5 text-[#EC9D38] shrink-0" />
-                        <div className="flex-1">
-                          <div className="text-xs font-bold uppercase text-ink">
-                            Tiền mặt khi nhận hàng (COD)
+                      {paymentSettings.enableCOD && (
+                        <label
+                          onClick={() => setPaymentMethod("COD")}
+                          className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
+                            paymentMethod === "COD"
+                              ? "border-ink bg-[#FDF4E3] shadow-xs"
+                              : "border-ink/15 bg-paper-card hover:bg-paper"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="payment"
+                            checked={paymentMethod === "COD"}
+                            onChange={() => setPaymentMethod("COD")}
+                            className="accent-[#A1373B]"
+                          />
+                          <Money weight="duotone" className="w-5 h-5 text-[#EC9D38] shrink-0" />
+                          <div className="flex-1">
+                            <div className="text-xs font-bold uppercase text-ink">
+                              Tiền mặt khi nhận hàng (COD)
+                            </div>
+                            <div className="text-[11px] text-muted">
+                              Thanh toán trực tiếp cho nhân viên giao hàng
+                            </div>
                           </div>
-                          <div className="text-[11px] text-muted">
-                            Thanh toán trực tiếp cho nhân viên giao hàng
-                          </div>
-                        </div>
-                      </label>
+                        </label>
+                      )}
 
-                      <label
-                        onClick={() => setPaymentMethod("ZALO")}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
-                          paymentMethod === "ZALO"
-                            ? "border-ink bg-[#FDF4E3] shadow-xs"
-                            : "border-ink/15 bg-paper-card hover:bg-paper"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="payment"
-                          checked={paymentMethod === "ZALO"}
-                          onChange={() => setPaymentMethod("ZALO")}
-                          className="accent-[#A1373B]"
-                        />
-                        <BrandIcon name="zalo" className="w-5 h-5" />
-                        <div className="flex-1">
-                          <div className="text-xs font-bold uppercase text-ink">
-                            Xác nhận & Gửi tin nhắn qua Zalo Trạm
+                      {paymentSettings.enableZalo && (
+                        <label
+                          onClick={() => setPaymentMethod("ZALO")}
+                          className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
+                            paymentMethod === "ZALO"
+                              ? "border-ink bg-[#FDF4E3] shadow-xs"
+                              : "border-ink/15 bg-paper-card hover:bg-paper"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="payment"
+                            checked={paymentMethod === "ZALO"}
+                            onChange={() => setPaymentMethod("ZALO")}
+                            className="accent-[#A1373B]"
+                          />
+                          <BrandIcon name="zalo" className="w-5 h-5" />
+                          <div className="flex-1">
+                            <div className="text-xs font-bold uppercase text-ink">
+                              Xác nhận &amp; Gửi tin nhắn qua Zalo Trạm
+                            </div>
+                            <div className="text-[11px] text-muted">
+                              Hệ thống tạo đơn và kết nối trực tiếp với Zalo quán
+                            </div>
                           </div>
-                          <div className="text-[11px] text-muted">
-                            Hệ thống tạo đơn và kết nối trực tiếp với Zalo quán
-                          </div>
-                        </div>
-                      </label>
+                        </label>
+                      )}
 
-                      <label
-                        onClick={() => setPaymentMethod("MESSENGER")}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
-                          paymentMethod === "MESSENGER"
-                            ? "border-ink bg-[#FDF4E3] shadow-xs"
-                            : "border-ink/15 bg-paper-card hover:bg-paper"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="payment"
-                          checked={paymentMethod === "MESSENGER"}
-                          onChange={() => setPaymentMethod("MESSENGER")}
-                          className="accent-[#A1373B]"
-                        />
-                        <BrandIcon name="messenger" className="w-5 h-5" />
-                        <div className="flex-1">
-                          <div className="text-xs font-bold uppercase text-ink">
-                            Xác nhận & Gửi qua Messenger Facebook
+                      {paymentSettings.enableMessenger && (
+                        <label
+                          onClick={() => setPaymentMethod("MESSENGER")}
+                          className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${
+                            paymentMethod === "MESSENGER"
+                              ? "border-ink bg-[#FDF4E3] shadow-xs"
+                              : "border-ink/15 bg-paper-card hover:bg-paper"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="payment"
+                            checked={paymentMethod === "MESSENGER"}
+                            onChange={() => setPaymentMethod("MESSENGER")}
+                            className="accent-[#A1373B]"
+                          />
+                          <BrandIcon name="messenger" className="w-5 h-5" />
+                          <div className="flex-1">
+                            <div className="text-xs font-bold uppercase text-ink">
+                              Xác nhận &amp; Gửi qua Messenger Facebook
+                            </div>
+                            <div className="text-[11px] text-muted">
+                              Sao chép đơn hàng và mở tin nhắn Messenger cho Trạm
+                            </div>
                           </div>
-                          <div className="text-[11px] text-muted">
-                            Sao chép đơn hàng và mở tin nhắn Messenger cho Trạm
-                          </div>
-                        </div>
-                      </label>
+                        </label>
+                      )}
                     </div>
                   </div>
 

@@ -34,13 +34,28 @@ import {
   type ChatOrderItemDraft,
   type ChatProductSummary,
 } from "@/lib/aiConfig";
+import {
+  DEFAULT_PAYMENT_SETTINGS,
+  type PaymentSettings,
+} from "@/lib/paymentShared";
 import TramRibbon from "./TramRibbon";
+
+interface ConfirmedPaymentInfo {
+  bankId?: string;
+  bankName: string;
+  accountNo: string;
+  accountName: string;
+  transferPrefix?: string;
+  transferContent: string;
+  paymentNote?: string;
+}
 
 interface ConfirmedOrderInfo {
   orderCode: string;
   totalPrice: number;
   paymentMethod: "VIETQR" | "COD";
   vietQrUrl?: string;
+  paymentInfo?: ConfirmedPaymentInfo;
 }
 
 interface WidgetOrderDraft extends ChatOrderDraft {
@@ -167,11 +182,13 @@ function RecommendedProductCard({
 function InlineOrderConfirmationCard({
   draft,
   confirmedOrder,
+  paymentSettings,
   onUpdateDraft,
   onConfirmSuccess,
 }: {
   draft: WidgetOrderDraft;
   confirmedOrder?: ConfirmedOrderInfo | null;
+  paymentSettings: PaymentSettings;
   onUpdateDraft: (next: WidgetOrderDraft) => void;
   onConfirmSuccess: (
     confirmed: ConfirmedOrderInfo,
@@ -184,7 +201,15 @@ function InlineOrderConfirmationCard({
   const [copiedContent, setCopiedContent] = useState(false);
 
   if (confirmedOrder) {
-    const transferContent = `TRAM ${confirmedOrder.orderCode}`;
+    const bankName =
+      confirmedOrder.paymentInfo?.bankName || paymentSettings.bankName;
+    const accountNo =
+      confirmedOrder.paymentInfo?.accountNo || paymentSettings.accountNo;
+    const accountName =
+      confirmedOrder.paymentInfo?.accountName || paymentSettings.accountName;
+    const transferContent =
+      confirmedOrder.paymentInfo?.transferContent ||
+      `${paymentSettings.transferPrefix || "TRAM"} ${confirmedOrder.orderCode}`;
 
     const handleCopyContent = async () => {
       try {
@@ -225,11 +250,15 @@ function InlineOrderConfirmationCard({
             <div className="bg-paper-card rounded-xl border border-ink/15 p-2.5 text-left space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted">Ngân hàng:</span>
-                <span className="font-bold text-ink">MB Bank</span>
+                <span className="font-bold text-ink text-right">{bankName}</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted">Số tài khoản:</span>
-                <span className="font-mono font-bold text-ink">0941668405</span>
+                <span className="font-mono font-bold text-ink">{accountNo}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted">Chủ TK:</span>
+                <span className="font-bold text-ink text-right">{accountName}</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted">Số tiền:</span>
@@ -349,6 +378,7 @@ function InlineOrderConfirmationCard({
           totalPrice: Number(created.totalPrice) || totalAmount,
           paymentMethod: draft.paymentMethod,
           vietQrUrl: created.vietQrUrl,
+          paymentInfo: created.paymentInfo,
         },
         draft.items,
         draft.fromCart
@@ -494,31 +524,41 @@ function InlineOrderConfirmationCard({
       </div>
 
       {/* Payment Method Toggle */}
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => onUpdateDraft({ ...draft, paymentMethod: "VIETQR" })}
-          className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border text-xs font-bold transition-colors ${
-            draft.paymentMethod === "VIETQR"
-              ? "bg-[#2C6779] text-white border-ink"
-              : "bg-paper-card text-ink border-ink/25 hover:border-ink"
-          }`}
-        >
-          <QrCode weight="duotone" className="w-4 h-4 shrink-0" />
-          <span>VietQR</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onUpdateDraft({ ...draft, paymentMethod: "COD" })}
-          className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border text-xs font-bold transition-colors ${
-            draft.paymentMethod === "COD"
-              ? "bg-[#2C6779] text-white border-ink"
-              : "bg-paper-card text-ink border-ink/25 hover:border-ink"
-          }`}
-        >
-          <Money weight="duotone" className="w-4 h-4 shrink-0" />
-          <span>Tiền mặt COD</span>
-        </button>
+      <div
+        className={`grid gap-2 ${
+          paymentSettings.enableVietQR && paymentSettings.enableCOD
+            ? "grid-cols-2"
+            : "grid-cols-1"
+        }`}
+      >
+        {paymentSettings.enableVietQR && (
+          <button
+            type="button"
+            onClick={() => onUpdateDraft({ ...draft, paymentMethod: "VIETQR" })}
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border text-xs font-bold transition-colors ${
+              draft.paymentMethod === "VIETQR"
+                ? "bg-[#2C6779] text-white border-ink"
+                : "bg-paper-card text-ink border-ink/25 hover:border-ink"
+            }`}
+          >
+            <QrCode weight="duotone" className="w-4 h-4 shrink-0" />
+            <span>VietQR</span>
+          </button>
+        )}
+        {(paymentSettings.enableCOD || !paymentSettings.enableVietQR) && (
+          <button
+            type="button"
+            onClick={() => onUpdateDraft({ ...draft, paymentMethod: "COD" })}
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border text-xs font-bold transition-colors ${
+              draft.paymentMethod === "COD" || !paymentSettings.enableVietQR
+                ? "bg-[#2C6779] text-white border-ink"
+                : "bg-paper-card text-ink border-ink/25 hover:border-ink"
+            }`}
+          >
+            <Money weight="duotone" className="w-4 h-4 shrink-0" />
+            <span>Tiền mặt COD</span>
+          </button>
+        )}
       </div>
 
       {error && (
@@ -571,6 +611,9 @@ export default function AiChatWidget() {
   const [suggestedPrompts, setSuggestedPrompts] = useState<string[]>(
     DEFAULT_AI_CONFIG.suggestedPrompts
   );
+  const [paymentSettings, setPaymentSettings] = useState<PaymentSettings>(
+    DEFAULT_PAYMENT_SETTINGS
+  );
   const [hasLoadedConfig, setHasLoadedConfig] = useState(false);
 
   const [messages, setMessages] = useState<ChatUiMessage[]>([]);
@@ -605,9 +648,20 @@ export default function AiChatWidget() {
 
   const fetchChatConfig = async () => {
     try {
-      const res = await fetch("/api/chat", { method: "GET" });
-      if (!res.ok) return;
-      const json = await res.json();
+      const [chatRes, payRes] = await Promise.all([
+        fetch("/api/chat", { method: "GET" }),
+        fetch("/api/payment-settings", { method: "GET" }).catch(() => null),
+      ]);
+
+      if (payRes && payRes.ok) {
+        const payJson = await payRes.json();
+        if (payJson?.success && payJson?.data) {
+          setPaymentSettings(payJson.data as PaymentSettings);
+        }
+      }
+
+      if (!chatRes.ok) return;
+      const json = await chatRes.json();
       const cfg = json?.data ?? json;
 
       if (cfg && cfg.enabled === false) {
@@ -1059,6 +1113,7 @@ export default function AiChatWidget() {
                         <InlineOrderConfirmationCard
                           draft={msg.orderDraft}
                           confirmedOrder={msg.confirmedOrder}
+                          paymentSettings={paymentSettings}
                           onUpdateDraft={(nextDraft) =>
                             setMessages((prev) =>
                               prev.map((m) =>

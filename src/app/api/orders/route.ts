@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { generateOrderCode } from "@/lib/utils";
-import { getVietQRUrl } from "@/lib/vietqr";
+import { formatTransferContent, getVietQRUrl } from "@/lib/vietqr";
+import { loadPaymentSettings } from "@/lib/paymentConfig";
 
 export async function GET(request: NextRequest) {
   try {
@@ -64,6 +65,19 @@ export async function POST(request: NextRequest) {
     );
 
     const orderCode = generateOrderCode();
+    const paymentSettings = await loadPaymentSettings();
+    const paymentInfo = {
+      bankId: paymentSettings.bankId,
+      bankName: paymentSettings.bankName,
+      accountNo: paymentSettings.accountNo,
+      accountName: paymentSettings.accountName,
+      transferPrefix: paymentSettings.transferPrefix,
+      transferContent: formatTransferContent(
+        orderCode,
+        paymentSettings.transferPrefix
+      ),
+      paymentNote: paymentSettings.paymentNote,
+    };
 
     try {
       const order = await db.order.create({
@@ -96,6 +110,7 @@ export async function POST(request: NextRequest) {
         amount: totalPrice,
         orderCode: order.orderCode,
         customerName: order.customerName,
+        paymentSettings,
       });
 
       return NextResponse.json({
@@ -103,6 +118,7 @@ export async function POST(request: NextRequest) {
         data: {
           ...order,
           vietQrUrl,
+          paymentInfo,
         },
       });
     } catch (dbError) {
@@ -111,6 +127,7 @@ export async function POST(request: NextRequest) {
         amount: totalPrice,
         orderCode,
         customerName: customerName.trim(),
+        paymentSettings,
       });
 
       return NextResponse.json({
@@ -128,6 +145,7 @@ export async function POST(request: NextRequest) {
           isPaid: false,
           items,
           vietQrUrl,
+          paymentInfo,
           createdAt: new Date().toISOString(),
         },
       });

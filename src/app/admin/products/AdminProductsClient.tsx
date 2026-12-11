@@ -13,6 +13,8 @@ import {
   SpinnerGap,
   LinkSimple,
   WarningCircle,
+  CheckCircle,
+  Prohibit,
 } from "@phosphor-icons/react/dist/ssr";
 import { formatVND, getOptimizedImageSrc } from "@/lib/utils";
 import TramRibbon from "@/components/TramRibbon";
@@ -43,6 +45,13 @@ export default function AdminProductsClient({
 }) {
   const [products, setProducts] = useState<ProductItem[]>(initialProducts);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "AVAILABLE" | "UNAVAILABLE">("ALL");
+  const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
 
@@ -53,7 +62,9 @@ export default function AdminProductsClient({
   const [formMultiPrice, setFormMultiPrice] = useState("");
   const [formImage, setFormImage] = useState("/images/products/trachanh.png");
   const [formDescription, setFormDescription] = useState("");
+  const [formIsAvailable, setFormIsAvailable] = useState(true);
   const [formIsFeatured, setFormIsFeatured] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -72,7 +83,9 @@ export default function AdminProductsClient({
     setFormMultiPrice("");
     setFormImage("/images/products/trachanh.png");
     setFormDescription("");
+    setFormIsAvailable(true);
     setFormIsFeatured(false);
+    setModalError(null);
     setUploadError(null);
     setUploadSuccess(false);
     setShowManualUrl(false);
@@ -88,7 +101,9 @@ export default function AdminProductsClient({
     setFormMultiPrice(p.multiPrice || "");
     setFormImage(p.image);
     setFormDescription(p.description || "");
+    setFormIsAvailable(p.isAvailable !== false);
     setFormIsFeatured(p.isFeatured);
+    setModalError(null);
     setUploadError(null);
     setUploadSuccess(false);
     setShowManualUrl(false);
@@ -164,6 +179,7 @@ export default function AdminProductsClient({
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    setModalError(null);
     if (!formImage) {
       setUploadError("Vui lòng tải ảnh cho sản phẩm");
       return;
@@ -180,6 +196,7 @@ export default function AdminProductsClient({
         multiPrice: formMultiPrice || null,
         image: formImage,
         description: formDescription || null,
+        isAvailable: formIsAvailable,
         isFeatured: formIsFeatured,
       };
 
@@ -190,11 +207,19 @@ export default function AdminProductsClient({
           body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (data.success) {
+        if (res.ok && data.success) {
           setProducts((prev) =>
             prev.map((p) => (p.id === editingProduct.id ? data.data : p))
           );
+          setFeedback({
+            type: "success",
+            text: `Đã cập nhật món "${data.data.name}" (${
+              data.data.isAvailable ? "Đang bán" : "Tạm hết hàng"
+            }).`,
+          });
           setModalOpen(false);
+        } else {
+          setModalError(data?.error || "Không thể cập nhật món ăn. Vui lòng thử lại.");
         }
       } else {
         const res = await fetch("/api/products", {
@@ -203,33 +228,65 @@ export default function AdminProductsClient({
           body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (data.success) {
+        if (res.ok && data.success) {
           setProducts((prev) => [data.data, ...prev]);
+          setFeedback({
+            type: "success",
+            text: `Đã thêm món mới "${data.data.name}".`,
+          });
           setModalOpen(false);
+        } else {
+          setModalError(data?.error || "Không thể thêm món mới. Vui lòng thử lại.");
         }
       }
     } catch (e) {
       console.error(e);
+      setModalError("Lỗi kết nối máy chủ khi lưu sản phẩm.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleToggleAvailable = async (id: string, current: boolean) => {
+  const handleToggleAvailable = async (product: ProductItem) => {
+    const nextAvailable = !product.isAvailable;
+    setTogglingId(product.id);
+    setFeedback(null);
+
     try {
-      const res = await fetch(`/api/products/${id}`, {
+      const res = await fetch(`/api/products/${product.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isAvailable: !current }),
+        body: JSON.stringify({ isAvailable: nextAvailable }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setProducts((prev) =>
-          prev.map((p) => (p.id === id ? { ...p, isAvailable: !current } : p))
+          prev.map((p) =>
+            p.id === product.id ? { ...p, isAvailable: nextAvailable } : p
+          )
         );
+        setFeedback({
+          type: "success",
+          text: nextAvailable
+            ? `Đã mở bán lại món "${product.name}" trên thực đơn.`
+            : `Đã tắt món "${product.name}" (Hết hàng) — khách sẽ không thấy trên thực đơn.`,
+        });
+      } else {
+        setFeedback({
+          type: "error",
+          text:
+            data?.error ||
+            `Không thể cập nhật trạng thái món "${product.name}". Vui lòng thử lại.`,
+        });
       }
     } catch (e) {
       console.error(e);
+      setFeedback({
+        type: "error",
+        text: `Lỗi kết nối máy chủ khi cập nhật món "${product.name}".`,
+      });
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -239,20 +296,45 @@ export default function AdminProductsClient({
     try {
       const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setProducts((prev) => prev.filter((p) => p.id !== id));
+        setFeedback({
+          type: "success",
+          text: `Đã xóa món "${name}" khỏi thực đơn.`,
+        });
+      } else {
+        setFeedback({
+          type: "error",
+          text: data?.error || `Không thể xóa món "${name}".`,
+        });
       }
     } catch (e) {
       console.error(e);
+      setFeedback({
+        type: "error",
+        text: `Lỗi kết nối khi xóa món "${name}".`,
+      });
     }
   };
 
-  const filtered = products.filter(
-    (p) =>
+  const availableCount = products.filter((p) => p.isAvailable).length;
+  const unavailableCount = products.length - availableCount;
+
+  const filtered = products.filter((p) => {
+    const matchesSearch =
       p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.categoryName.toLowerCase().includes(search.toLowerCase()) ||
-      (p.subCategory && p.subCategory.toLowerCase().includes(search.toLowerCase()))
-  );
+      (p.subCategory && p.subCategory.toLowerCase().includes(search.toLowerCase()));
+    const matchesStatus =
+      statusFilter === "ALL"
+        ? true
+        : statusFilter === "AVAILABLE"
+          ? p.isAvailable
+          : !p.isAvailable;
+    const matchesCategory =
+      categoryFilter === "ALL" ? true : p.categoryName.includes(categoryFilter);
+    return matchesSearch && matchesStatus && matchesCategory;
+  });
 
   return (
     <div className="space-y-6">
@@ -276,15 +358,81 @@ export default function AdminProductsClient({
         </button>
       </div>
 
-      <div className="relative max-w-md">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Tìm kiếm món trong kho..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-ink bg-paper-card text-sm font-semibold text-ink focus:outline-none"
-        />
-        <MagnifyingGlass weight="bold" className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+      {feedback && (
+        <div
+          className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border-2 text-xs sm:text-sm font-bold ${
+            feedback.type === "success"
+              ? "bg-[#E7F5EC] border-[#2D8A56]/50 text-[#1B5E3A]"
+              : "bg-[#FAECEC] border-[#A1373B]/50 text-[#7E2930]"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {feedback.type === "success" ? (
+              <CheckCircle weight="duotone" className="w-5 h-5 shrink-0" />
+            ) : (
+              <WarningCircle weight="duotone" className="w-5 h-5 shrink-0" />
+            )}
+            <span>{feedback.text}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            aria-label="Đóng thông báo"
+            className="p-1 rounded-lg hover:bg-ink/10"
+          >
+            <X weight="bold" className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Search + Status & Category Filter Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { key: "ALL" as const, label: `Tất cả (${products.length})` },
+            { key: "AVAILABLE" as const, label: `Đang bán (${availableCount})` },
+            { key: "UNAVAILABLE" as const, label: `Tạm hết hàng (${unavailableCount})` },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setStatusFilter(tab.key)}
+              className={`px-3.5 py-2 rounded-xl border-2 text-xs font-bold transition-colors ${
+                statusFilter === tab.key
+                  ? "bg-ink text-white border-ink shadow-xs"
+                  : "bg-paper-card text-ink border-ink/25 hover:border-ink"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label="Lọc theo Trạm"
+            className="px-3 py-2 rounded-xl border-2 border-ink/25 bg-paper-card text-xs font-bold text-ink focus:border-ink focus:outline-none"
+          >
+            <option value="ALL">Tất cả trạm</option>
+            <option value="Trạm Chanh">Trạm Chanh</option>
+            <option value="Trạm Sữa">Trạm Sữa</option>
+            <option value="Trạm Bánh">Trạm Bánh</option>
+          </select>
+        </div>
+
+        <div className="relative w-full lg:max-w-xs">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm kiếm món trong kho..."
+            className="w-full pl-10 pr-4 py-2 rounded-xl border-2 border-ink bg-paper-card text-sm font-semibold text-ink focus:outline-none"
+          />
+          <MagnifyingGlass
+            weight="bold"
+            className="w-4 h-4 text-ink/60 absolute left-3.5 top-1/2 -translate-y-1/2"
+          />
+        </div>
       </div>
 
       <div className="bg-paper-card rounded-3xl border-2 border-ink shadow-tram-card overflow-hidden">
@@ -298,85 +446,134 @@ export default function AdminProductsClient({
                 <th className="py-3.5 px-4">Danh Mục</th>
                 <th className="py-3.5 px-4">Nhóm Món</th>
                 <th className="py-3.5 px-4">Giá Bán</th>
-                <th className="py-3.5 px-4">Trạng Thái</th>
+                <th className="py-3.5 px-4">Bật / Tắt Món</th>
                 <th className="py-3.5 px-4 text-right">Thao Tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/10 font-medium">
-              {filtered.map((product) => (
-                <tr key={product.id} className="hover:bg-paper/60 transition-colors">
-                  <td className="py-3 px-4">
-                    <img
-                      src={getOptimizedImageSrc(product.image)}
-                      alt={product.name}
-                      width={48}
-                      height={48}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-12 h-12 rounded-xl object-cover border border-ink/20 bg-paper"
-                    />
-                  </td>
-                  <td className="py-3 px-4">
-                    <div className="font-bold text-ink flex items-center gap-1.5">
-                      {product.name}
-                      {product.isFeatured && (
-                        <span className="text-[10px] bg-[#A1373B] text-white font-bold px-1.5 py-0.5 rounded">
-                          HOT
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 text-xs font-bold text-muted">
-                    {product.categoryName}
-                  </td>
-                  <td className="py-3 px-4 text-xs font-semibold text-[#2C6779]">
-                    {product.subCategory || "—"}
-                  </td>
-                  <td className="py-3 px-4 font-bold">
-                    {formatVND(product.price)}
-                    {product.multiPrice && (
-                      <span className="text-[10px] text-muted block font-normal">
-                        ({product.multiPrice})
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3 px-4">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleAvailable(product.id, product.isAvailable)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
-                        product.isAvailable
-                          ? "bg-[#E7F5EC] text-[#1B5E3A] border-[#2D8A56]/40"
-                          : "bg-[#FAECEC] text-[#7E2930] border-[#A1373B]/40"
-                      }`}
-                    >
-                      {product.isAvailable ? "Còn hàng" : "Hết hàng"}
-                    </button>
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(product)}
-                        className="p-1.5 text-ink hover:text-[#A1373B] border border-ink/25 rounded-lg hover:bg-ink/5"
-                        title="Sửa món"
-                        aria-label="Sửa món"
-                      >
-                        <PencilSimple weight="duotone" className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteProduct(product.id, product.name)}
-                        className="p-1.5 text-muted hover:text-[#A1373B] border border-ink/25 rounded-lg hover:bg-[#FAECEC]"
-                        title="Xóa món"
-                        aria-label="Xóa món"
-                      >
-                        <Trash weight="duotone" className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 px-4 text-center text-sm text-muted">
+                    Không có món nào khớp với bộ lọc hiện tại.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filtered.map((product) => {
+                  const isToggling = togglingId === product.id;
+                  return (
+                    <tr
+                      key={product.id}
+                      className={`transition-colors ${
+                        product.isAvailable
+                          ? "hover:bg-paper/60"
+                          : "bg-ink/[0.03] hover:bg-ink/[0.06]"
+                      }`}
+                    >
+                      <td className="py-3 px-4">
+                        <img
+                          src={getOptimizedImageSrc(product.image)}
+                          alt={product.name}
+                          width={48}
+                          height={48}
+                          loading="lazy"
+                          decoding="async"
+                          className={`w-12 h-12 rounded-xl object-cover border border-ink/20 bg-paper ${
+                            product.isAvailable ? "" : "opacity-55 grayscale-[45%]"
+                          }`}
+                        />
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-ink flex items-center flex-wrap gap-1.5">
+                          <span className={product.isAvailable ? "" : "line-through opacity-70"}>
+                            {product.name}
+                          </span>
+                          {product.isFeatured && (
+                            <span className="text-[10px] bg-[#EC9D38] text-ink font-bold px-1.5 py-0.5 rounded">
+                              HOT
+                            </span>
+                          )}
+                          {!product.isAvailable && (
+                            <span className="inline-flex items-center gap-1 text-[10px] bg-[#A1373B] text-white font-bold px-1.5 py-0.5 rounded">
+                              <Prohibit weight="bold" className="w-3 h-3" />
+                              HẾT HÀNG
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-xs font-bold text-muted">
+                        {product.categoryName}
+                      </td>
+                      <td className="py-3 px-4 text-xs font-semibold text-[#2C6779]">
+                        {product.subCategory || "—"}
+                      </td>
+                      <td className="py-3 px-4 font-bold">
+                        {formatVND(product.price)}
+                        {product.multiPrice && (
+                          <span className="text-[10px] text-muted block font-normal">
+                            ({product.multiPrice})
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={product.isAvailable}
+                          aria-label={
+                            product.isAvailable
+                              ? `Tắt món ${product.name}`
+                              : `Mở bán lại món ${product.name}`
+                          }
+                          disabled={isToggling}
+                          onClick={() => handleToggleAvailable(product)}
+                          className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-colors disabled:opacity-60 ${
+                            product.isAvailable
+                              ? "bg-[#E7F5EC] text-[#1B5E3A] border-[#2D8A56]/50 hover:bg-[#D5EEDF]"
+                              : "bg-[#FAECEC] text-[#7E2930] border-[#A1373B]/50 hover:bg-[#F5D8D8]"
+                          }`}
+                        >
+                          {isToggling ? (
+                            <SpinnerGap weight="bold" className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <span
+                              className={`inline-flex items-center w-9 h-5 rounded-full border border-ink/60 p-0.5 transition-colors ${
+                                product.isAvailable
+                                  ? "bg-[#2D8A56] justify-end"
+                                  : "bg-ink/25 justify-start"
+                              }`}
+                            >
+                              <span className="w-3.5 h-3.5 rounded-full bg-white" />
+                            </span>
+                          )}
+                          <span>{product.isAvailable ? "Đang bán" : "Đã tắt (Hết)"}</span>
+                        </button>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(product)}
+                            className="p-1.5 text-ink hover:text-[#A1373B] border border-ink/25 rounded-lg hover:bg-ink/5"
+                            title="Sửa món"
+                            aria-label="Sửa món"
+                          >
+                            <PencilSimple weight="duotone" className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(product.id, product.name)}
+                            className="p-1.5 text-muted hover:text-[#A1373B] border border-ink/25 rounded-lg hover:bg-[#FAECEC]"
+                            title="Xóa món"
+                            aria-label="Xóa món"
+                          >
+                            <Trash weight="duotone" className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -599,17 +796,61 @@ export default function AdminProductsClient({
                   />
                 </div>
 
-                <div className="flex items-center gap-2 pt-1 bg-[#FDF4E3] p-3 rounded-xl border border-ink/15">
-                  <input
-                    type="checkbox"
-                    id="featuredCheck"
-                    checked={formIsFeatured}
-                    onChange={(e) => setFormIsFeatured(e.target.checked)}
-                    className="w-4 h-4 rounded accent-[#A1373B]"
-                  />
-                  <label htmlFor="featuredCheck" className="text-xs font-bold text-ink cursor-pointer">
-                    Đánh dấu là món NỔI BẬT (Hiển thị ngoài Trang Chủ & mục Bán Chạy)
-                  </label>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-3 bg-paper p-3 rounded-xl border border-ink/20">
+                    <div>
+                      <div className="text-xs font-bold text-ink">
+                        Trạng thái mở bán trên thực đơn
+                      </div>
+                      <div className="text-[11px] text-muted">
+                        {formIsAvailable
+                          ? "Đang bán — Khách hàng thấy & đặt được món này"
+                          : "Tạm hết hàng — Ẩn khỏi trang Thực Đơn & Trợ lý AI"}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={formIsAvailable}
+                      onClick={() => setFormIsAvailable(!formIsAvailable)}
+                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors shrink-0 ${
+                        formIsAvailable
+                          ? "bg-[#E7F5EC] text-[#1B5E3A] border-[#2D8A56]/50"
+                          : "bg-[#FAECEC] text-[#7E2930] border-[#A1373B]/50"
+                      }`}
+                    >
+                      <span
+                        className={`inline-flex items-center w-9 h-5 rounded-full border border-ink/60 p-0.5 transition-colors ${
+                          formIsAvailable
+                            ? "bg-[#2D8A56] justify-end"
+                            : "bg-ink/25 justify-start"
+                        }`}
+                      >
+                        <span className="w-3.5 h-3.5 rounded-full bg-white" />
+                      </span>
+                      <span>{formIsAvailable ? "Còn hàng" : "Hết hàng"}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2 bg-[#FDF4E3] p-3 rounded-xl border border-ink/15">
+                    <input
+                      type="checkbox"
+                      id="featuredCheck"
+                      checked={formIsFeatured}
+                      onChange={(e) => setFormIsFeatured(e.target.checked)}
+                      className="w-4 h-4 rounded accent-[#A1373B]"
+                    />
+                    <label htmlFor="featuredCheck" className="text-xs font-bold text-ink cursor-pointer">
+                      Đánh dấu là món NỔI BẬT (Hiển thị ngoài Trang Chủ &amp; mục Bán Chạy)
+                    </label>
+                  </div>
+
+                  {modalError && (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#7E2930] bg-[#FAECEC] p-2.5 rounded-xl border border-[#A1373B]/40">
+                      <WarningCircle weight="duotone" className="w-4 h-4 shrink-0" />
+                      <span>{modalError}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-3 flex gap-3">

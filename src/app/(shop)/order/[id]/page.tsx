@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { loadPaymentSettings } from "@/lib/paymentConfig";
 import { getVietQRUrl } from "@/lib/vietqr";
 import OrderTrackingClient from "./OrderTrackingClient";
 
@@ -12,6 +13,8 @@ interface OrderPageProps {
 
 export default async function OrderDetailPage({ params }: OrderPageProps) {
   let order = null;
+  const paymentSettingsPromise = loadPaymentSettings();
+
   try {
     order = await db.order.findFirst({
       where: {
@@ -29,16 +32,19 @@ export default async function OrderDetailPage({ params }: OrderPageProps) {
     notFound();
   }
 
+  const paymentSettings = await paymentSettingsPromise;
   const vietQrUrl = getVietQRUrl({
     amount: order.totalPrice,
     orderCode: order.orderCode,
     customerName: order.customerName,
+    paymentSettings,
   });
 
   return (
     <OrderTrackingClient
       order={JSON.parse(JSON.stringify(order))}
       vietQrUrl={vietQrUrl}
+      paymentSettings={JSON.parse(JSON.stringify(paymentSettings))}
     />
   );
 }

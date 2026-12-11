@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Star } from "@phosphor-icons/react/dist/ssr";
-import { db } from "@/lib/db";
+import { loadProductsWithAvailability } from "@/lib/productAvailability";
 import ProductGrid from "@/components/ProductGrid";
 import HeroEntrance from "@/components/HeroEntrance";
 import HeroShowcase from "@/components/HeroShowcase";
@@ -10,24 +10,16 @@ import StationChapters from "@/components/StationChapters";
 import WordHighlightBand from "@/components/WordHighlightBand";
 import BranchShowcase from "@/components/BranchShowcase";
 import ScrollReveal from "@/components/ScrollReveal";
-import { DEFAULT_PRODUCTS } from "@/lib/defaultData";
 
 export const revalidate = 60;
 
 async function getFeaturedProducts() {
-  try {
-    const prods = await db.product.findMany({
-      where: {
-        isAvailable: true,
-        isFeatured: true,
-      },
-      take: 8,
-    });
-    if (prods && prods.length > 0) return prods;
-  } catch (e) {
-    console.warn("Could not query DB on HomePage, falling back to default:", e);
-  }
-  return DEFAULT_PRODUCTS.filter((p) => p.isFeatured).slice(0, 8);
+  const { products } = await loadProductsWithAvailability({
+    onlyAvailable: true,
+    onlyFeatured: true,
+    take: 8,
+  });
+  return products;
 }
 
 export default async function HomePage() {
